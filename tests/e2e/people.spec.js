@@ -15,7 +15,7 @@ test('keeps the hours of each person apart', async ({ page }) => {
   await createMeeting(page);
   await cell(page, 2).click();
   await cell(page, 3).click();
-  await expect(chip(page, 'Ana 1 h')).toBeChecked();
+  await expect(chip(page, 'Ana (tú) 1 h')).toBeChecked();
 
   await addPerson(page, 'Beto');
   await expect(chip(page, 'Beto 0 h')).toBeChecked();
