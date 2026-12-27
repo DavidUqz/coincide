@@ -7,9 +7,9 @@
  * same for all of them. The order of the runs is mixed to share out any change of the network.
  */
 
-import { readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { median, percentile } from '../benchmarks/measure.js';
+import { appModules, preloadTags } from './module-graph.js';
 
 const RUNS = 15;
 const NETWORKS = {
@@ -22,15 +22,11 @@ if (!url) {
   process.exit(2);
 }
 
-const modules = readdirSync(new URL('../src/js', import.meta.url), { recursive: true })
-  .filter((file) => file.endsWith('.js'))
-  .map((file) => `js/${file.replaceAll('\\', '/')}`);
-const tags = (attributes) =>
-  modules.map((href) => `<link rel="modulepreload" href="${href}"${attributes} />`).join('\n');
+const tags = preloadTags(await appModules()).join('\n');
 const VARIANTS = {
   'No preload': '',
-  Preload: tags(''),
-  'Preload, low priority': tags(' fetchpriority="low"'),
+  Preload: tags.replaceAll(' fetchpriority="low"', ''),
+  'Preload with low priority': tags,
 };
 
 const browser = await chromium.launch();

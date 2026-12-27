@@ -10,6 +10,9 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { median } from '../benchmarks/measure.js';
+import { toFragment } from '../src/js/core/encoding.js';
+import { typicalDocument } from '../tests/helpers/generators.js';
+import { mulberry32 } from '../tests/helpers/random.js';
 
 const VERSION = '13.9.1'; // fixed: a new version can change how the scores are calculated
 const RUNS = 5;
@@ -21,24 +24,31 @@ const METRICS = [
   'cumulative-layout-shift',
 ];
 
-const [url] = process.argv.slice(2);
-if (!url) {
+const [site] = process.argv.slice(2);
+if (!site) {
   console.error('Usage: npm run lighthouse -- https://…');
   process.exit(2);
 }
+const meeting = typicalDocument(mulberry32(1), { days: 7, slotsPerDay: 28, people: 20 });
+const PAGES = {
+  'First page': site,
+  'A week with 20 people': `${site}${toFragment(meeting)}`,
+};
 
 const directory = await mkdtemp(join(tmpdir(), 'lighthouse-'));
 try {
-  for (const device of ['mobile', 'desktop']) {
-    const reports = [];
-    for (let run = 0; run < RUNS; run++) reports.push(await runLighthouse(device));
-    print(device, reports);
+  for (const [name, url] of Object.entries(PAGES)) {
+    for (const device of ['mobile', 'desktop']) {
+      const reports = [];
+      for (let run = 0; run < RUNS; run++) reports.push(await runLighthouse(url, device));
+      print(`${name}, ${device}`, reports);
+    }
   }
 } finally {
   await rm(directory, { recursive: true });
 }
 
-async function runLighthouse(device) {
+async function runLighthouse(url, device) {
   const output = join(directory, 'report.json');
   const preset = device === 'desktop' ? ['--preset=desktop'] : [];
   execFileSync(
@@ -58,8 +68,8 @@ async function runLighthouse(device) {
   return JSON.parse(await readFile(output, 'utf8'));
 }
 
-function print(device, reports) {
-  console.log(`\n### ${device}, ${RUNS} runs of Lighthouse ${VERSION}\n`);
+function print(title, reports) {
+  console.log(`\n### ${title}, ${RUNS} runs of Lighthouse ${VERSION}\n`);
   console.log('| | Median | All the runs |\n| --- | ---: | --- |');
   for (const id of CATEGORIES) {
     row(

@@ -1,4 +1,4 @@
-import { createEvent } from '../../src/js/core/time.js';
+import { createEvent, totalSlots } from '../../src/js/core/time.js';
 import { randomInt, randomItem } from './random.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -114,3 +114,45 @@ export function randomDocument(rng) {
 }
 
 const hex = (number) => number.toString(16).padStart(8, '0');
+
+const COMMON_NAMES = [
+  'Ana',
+  'Beto',
+  'Camila',
+  'Daniel Ortiz',
+  'Eli',
+  'Fernanda',
+  'Gael',
+  'Hugo Díaz',
+];
+
+/**
+ * A meeting as people would make it: most days, each person is free in one or two blocks of 1 to 5
+ * hours. The scripts that measure use it.
+ */
+export function typicalDocument(rng, { days, slotsPerDay, people }) {
+  const event = createEvent({
+    title: 'Revisión del proyecto final',
+    dayStarts: Array.from({ length: days }, (_, day) => Date.UTC(2026, 10, 16, 14, 0) + day * DAY),
+    slotsPerDay,
+    minSlots: 2,
+    minAttendees: 2,
+  });
+  const participants = Array.from({ length: people }, (_, i) => {
+    const slots = new Uint8Array(totalSlots(event));
+    for (let day = 0; day < days; day++) {
+      for (let block = randomInt(rng, 0, 2); block > 0; block--) {
+        const length = randomInt(rng, 2, 10);
+        const start = day * slotsPerDay + randomInt(rng, 0, slotsPerDay - length);
+        slots.fill(1, start, start + length);
+      }
+    }
+    return {
+      id: hex(Math.floor(rng() * 2 ** 32)),
+      name: COMMON_NAMES[i % COMMON_NAMES.length],
+      updatedAt: 1_795_000_000 + randomInt(rng, 0, 100_000),
+      slots,
+    };
+  });
+  return { key: hex(Math.floor(rng() * 2 ** 32)), event, participants };
+}
