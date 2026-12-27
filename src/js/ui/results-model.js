@@ -10,13 +10,14 @@ export function describeAttendance(participants, canAttend) {
   const total = participants.length;
   const missing = participants.filter((person) => !canAttend(person)).map(({ name }) => name);
   const count = total - missing.length;
+  const share = `${count}\u00a0de\u00a0${total}`; // it never ends in two lines
 
   if (count === 0) return 'No puede nadie.';
   if (count === total) {
     const who = total === 1 ? `Puede ${participants[0].name}` : 'Pueden todos';
-    return `${who}, ${count} de ${total}.`;
+    return `${who}, ${share}.`;
   }
-  const can = `${count === 1 ? 'Puede' : 'Pueden'} ${count} de ${total}`;
+  const can = `${count === 1 ? 'Puede' : 'Pueden'} ${share}`;
   return `${can}. ${missing.length === 1 ? 'Falta' : 'Faltan'} ${formatNames(missing)}.`;
 }
 
@@ -38,7 +39,8 @@ export function explainNoResults({ minSlots, minAttendees }, participants, avail
       : 'Todas las horas marcadas son de días festivos, y no se proponen.';
   }
   if (participants.length < minAttendees) {
-    return `Buscan al menos ${wanted} y por ahora hay ${participants.length}. Agrega a quienes faltan.`;
+    const now = `Buscan al menos ${wanted} y por ahora hay ${participants.length}.`;
+    return `${now} Agrega a quienes faltan o mándales el enlace.`;
   }
   const advice = 'Prueben marcar más horas.';
   const duration = formatDuration(minSlots);
