@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Public holidays of Mexico, marked in the calendar and left out of the options unless the person says otherwise. They are kept in the device for a week, and the app works the same without them.
+- Weekly check of the holiday API against the dates that the law gives.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

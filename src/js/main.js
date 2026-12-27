@@ -1,6 +1,7 @@
 /** Composition root: the only module that knows all the others and connects them. */
 
 import { numberToId } from './core/encoding.js';
+import { createHolidayService } from './services/holidays.js';
 import { INITIAL_STATE, createActions } from './state/actions.js';
 import { createHistory } from './state/history.js';
 import { createStore } from './state/store.js';
@@ -9,6 +10,7 @@ import { mountEventHeader } from './ui/event-header.js';
 import { mountGrid } from './ui/grid.js';
 import { mountHint } from './ui/hint.js';
 import { mountHistoryControls } from './ui/history-controls.js';
+import { mountHolidays } from './ui/holidays.js';
 import { mountLinkSync } from './ui/link-sync.js';
 import { createNotifier } from './ui/notice.js';
 import { mountPaintMode } from './ui/paint-mode.js';
@@ -29,6 +31,17 @@ const actions = createActions({
   newId: () => numberToId(crypto.getRandomValues(new Uint32Array(1))[0]),
   now: () => Math.floor(Date.now() / 1000),
 });
+// If the person blocks the storage, even reading `localStorage` throws. Behind functions, it only
+// throws when somebody uses it, and whoever uses it is prepared.
+const storage = {
+  getItem: (key) => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+};
+const { getHolidays } = createHolidayService({
+  fetch: (...args) => fetch(...args), // detached from window, fetch() throws "Illegal invocation"
+  storage,
+  now: Date.now,
+});
 const announce = createAnnouncer($('#status'));
 const notify = createNotifier($('#notices'));
 
@@ -43,6 +56,7 @@ mountGrid(availability, { store, actions });
 mountPaintMode($('#paint-mode'), { store, actions });
 mountHistoryControls(availability, { store, actions, announce });
 mountResults($('#results'), { store, actions });
+mountHolidays($('#results'), { store, actions, getHolidays });
 mountSetupForm($('#setup-form'), {
   today: () => new Date(),
   onCreate: ({ input, ownerName }) => actions.startMeeting(input, ownerName),

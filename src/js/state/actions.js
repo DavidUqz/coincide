@@ -12,6 +12,8 @@ export const INITIAL_STATE = Object.freeze({
   view: 'person', // 'person': the hours of activeId, to edit them. 'group': everybody together
   activeId: null,
   shownBlock: null, // the result framed in the calendar
+  holidays: [], // name of the holiday of each day of the event, or null
+  skipHolidays: true, // do not propose hours on holidays
   paintMode: false, // on a touch screen, swiping over the calendar marks instead of scrolling
   canUndo: false,
   canRedo: false,
@@ -224,6 +226,15 @@ export function createActions({ store, history, newId, now }) {
 
     setPaintMode(paintMode) {
       set({ paintMode });
+    },
+
+    /** @param {(string | null)[]} holidays one name per day of the event */
+    setHolidays(holidays) {
+      set({ holidays });
+    },
+
+    setSkipHolidays(skipHolidays) {
+      set({ skipHolidays, shownBlock: null });
     },
 
     /** Shows an availability that is still changing, for example during a drag. */

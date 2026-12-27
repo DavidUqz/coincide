@@ -22,6 +22,17 @@ const shortDay = new Intl.DateTimeFormat(LOCALE, {
 const number = new Intl.NumberFormat(LOCALE);
 const list = new Intl.ListFormat(LOCALE);
 
+/**
+ * 'YYYY-MM-DD' in local time. toISOString() would give the date in UTC: from 18:00 on, tomorrow
+ * for most of Mexico.
+ */
+export function formatIsoDate(instant) {
+  const date = new Date(instant);
+  const twoDigits = (value) => String(value).padStart(2, '0');
+  const year = String(date.getFullYear()).padStart(4, '0');
+  return [year, twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
+}
+
 /** '09:00' */
 export const formatTime = (instant) => time.format(instant);
 

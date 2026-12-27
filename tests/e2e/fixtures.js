@@ -7,13 +7,24 @@ export { expect };
 const NOW = new Date('2026-11-14T10:00:00-06:00');
 
 export const test = base.extend({
+  /** What the holiday API answers. In an object because Playwright gives arrays another meaning. */
+  holidayApi: [{ answer: [] }, { option: true }],
+
   /** Every test fails if the console reports an error, which includes violations of the CSP. */
-  page: async ({ page }, use) => {
+  page: async ({ page, holidayApi }, use) => {
     const errors = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
     page.on('pageerror', (error) => errors.push(error.message));
+
+    // The tests never reach the real API.
+    await page.route('https://nagerholidays.com/**', (route) =>
+      route.fulfill({
+        json: holidayApi.answer,
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
 
     await page.clock.setFixedTime(NOW);
     await use(page);

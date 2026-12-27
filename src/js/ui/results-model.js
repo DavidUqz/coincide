@@ -25,13 +25,18 @@ export function describeAttendance(participants, canAttend) {
  *
  * @param {object} event
  * @param {object[]} participants
- * @param {ArrayLike<number>} counts how many people can in each slot
+ * @param {{ counts: ArrayLike<number>, countsWithHolidays: ArrayLike<number> }} availability how
+ *   many people can in each slot, without and with the holidays that are not proposed
  */
-export function explainNoResults({ minSlots, minAttendees }, participants, counts) {
-  const most = Math.max(...counts);
+export function explainNoResults({ minSlots, minAttendees }, participants, availability) {
+  const most = Math.max(...availability.counts);
   const wanted = formatCount(minAttendees, 'persona', 'personas');
 
-  if (most === 0) return 'Aquí aparecerán las horas en que coinciden, en cuanto las marquen.';
+  if (most === 0) {
+    return Math.max(...availability.countsWithHolidays) === 0
+      ? 'Aquí aparecerán las horas en que coinciden, en cuanto las marquen.'
+      : 'Todas las horas marcadas son de días festivos, y no se proponen.';
+  }
   if (participants.length < minAttendees) {
     return `Buscan al menos ${wanted} y por ahora hay ${participants.length}. Agrega a quienes faltan.`;
   }
