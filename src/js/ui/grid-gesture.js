@@ -1,5 +1,5 @@
 import { setRect } from '../core/availability.js';
-import { getActiveParticipant } from '../state/selectors.js';
+import { getEditedParticipant } from '../state/selectors.js';
 import { IDLE, dragTransition } from './drag-machine.js';
 
 /**
@@ -34,6 +34,12 @@ export function createGesture({ store, actions }) {
     return actions.preview(setRect(store.getState().event, base, rect, value));
   }
 
+  // With two fingers it is possible to choose another person in the middle of a gesture. Without
+  // this, the rest of the gesture would write the hours of the first person over the second one.
+  store.subscribe((now, previous) => {
+    if (getEditedParticipant(now)?.id !== getEditedParticipant(previous)?.id) state = IDLE;
+  });
+
   return {
     isActive: () => state !== IDLE,
 
@@ -41,10 +47,10 @@ export function createGesture({ store, actions }) {
      * Writes the opposite of the first cell: starting over a marked one clears. With `extend`, a
      * gesture that starts where the previous one ended goes on writing the same.
      *
-     * @returns {boolean} false if there is another gesture or nobody to edit
+     * @returns {boolean} false if there is another gesture, or nobody to edit
      */
     start({ pointerId, cell, paints = true, extend = false }) {
-      const participant = getActiveParticipant(store.getState());
+      const participant = getEditedParticipant(store.getState());
       if (state !== IDLE || participant === null) return false;
       base = participant.slots;
       const current = base[cell.slot];

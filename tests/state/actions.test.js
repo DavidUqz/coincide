@@ -2,7 +2,7 @@ import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { INITIAL_STATE, createActions } from '../../src/js/state/actions.js';
 import { createHistory } from '../../src/js/state/history.js';
-import { getActiveParticipant } from '../../src/js/state/selectors.js';
+import { getEditedParticipant } from '../../src/js/state/selectors.js';
 import { createStore } from '../../src/js/state/store.js';
 import { patternFromSlots, slotsFromPattern } from '../helpers/patterns.js';
 
@@ -24,7 +24,7 @@ beforeEach(() => {
   actions.startEvent(INPUT, 'Ana');
 });
 
-const activeSlots = () => patternFromSlots(getActiveParticipant(store.getState()).slots, 6);
+const activeSlots = () => patternFromSlots(getEditedParticipant(store.getState()).slots, 6);
 
 /** A gesture that ends with this availability. */
 function mark(pattern) {
@@ -100,10 +100,15 @@ describe('actions', () => {
     assert.equal(store.getState().canRedo, false);
   });
 
-  it('do not record how the finger behaves', () => {
+  it('do not record what the calendar shows or how the finger behaves', () => {
     actions.setPaintMode(true);
-    assert.equal(store.getState().paintMode, true);
-    assert.equal(store.getState().canUndo, false);
+    actions.showGroup();
+    actions.showBlock({ start: 0, end: 2 });
+    const { paintMode, view, shownBlock, canUndo } = store.getState();
+    assert.deepEqual(
+      { paintMode, view, shownBlock, canUndo },
+      { paintMode: true, view: 'group', shownBlock: { start: 0, end: 2 }, canUndo: false },
+    );
   });
 
   it('leave no step for a gesture that changed nothing', () => {
@@ -127,5 +132,96 @@ describe('actions', () => {
     actions.startEvent(INPUT, 'Beto');
     assert.equal(store.getState().canUndo, false);
     assert.equal(actions.undo(), false);
+  });
+});
+
+describe('people', () => {
+  const names = () => store.getState().participants.map(({ name }) => name);
+  const current = () => getEditedParticipant(store.getState())?.name;
+  const idOf = (name) => store.getState().participants.find((p) => p.name === name).id;
+
+  it('are added at the end, ready to mark their hours', () => {
+    actions.showGroup();
+    actions.addParticipant('Beto');
+    assert.deepEqual(names(), ['Ana', 'Beto']);
+    assert.equal(current(), 'Beto');
+    assert.equal(activeSlots(), '......');
+  });
+
+  it('can change their name, and the same name leaves no step', () => {
+    actions.renameParticipant('id-1', 'Ana María');
+    assert.deepEqual(names(), ['Ana María']);
+    actions.undo();
+    assert.deepEqual(names(), ['Ana']);
+    actions.renameParticipant('id-1', 'Ana');
+    assert.equal(store.getState().canUndo, false);
+  });
+
+  it('leave their place to the next one, or to the previous one at the end', () => {
+    for (const name of ['Beto', 'Cami']) actions.addParticipant(name);
+    actions.showPerson(idOf('Beto'));
+    assert.equal(actions.removeParticipant(idOf('Beto')), true);
+    assert.equal(current(), 'Cami');
+    actions.removeParticipant(idOf('Cami'));
+    assert.equal(current(), 'Ana');
+  });
+
+  it('do not change who is on screen when somebody else is removed', () => {
+    actions.addParticipant('Beto');
+    actions.removeParticipant('id-1');
+    assert.equal(current(), 'Beto');
+  });
+
+  it('are never zero', () => {
+    assert.equal(actions.removeParticipant('id-1'), false);
+    assert.equal(actions.removeParticipant('unknown'), false);
+    assert.deepEqual(names(), ['Ana']);
+  });
+
+  it('come back with their hours when their removal is undone', () => {
+    actions.addParticipant('Beto');
+    mark('.##...');
+    actions.showPerson('id-1');
+    actions.removeParticipant(idOf('Beto'));
+    actions.undo();
+    assert.deepEqual(names(), ['Ana', 'Beto']);
+    assert.equal(current(), 'Beto');
+    assert.equal(activeSlots(), '.##...');
+  });
+
+  it('are shown when an undo changes them, so no change happens out of sight', () => {
+    mark('#.....');
+    actions.addParticipant('Beto');
+    actions.undo();
+    assert.equal(current(), 'Ana');
+    actions.redo();
+    assert.equal(current(), 'Beto');
+    actions.undo();
+    actions.undo();
+    assert.equal(current(), 'Ana');
+    assert.equal(activeSlots(), '......');
+  });
+
+  it('do not mix their hours if another one is chosen in the middle of a gesture', () => {
+    actions.addParticipant('Beto');
+    actions.preview(slotsFromPattern('###...'));
+    actions.showPerson('id-1');
+    assert.equal(activeSlots(), '......');
+    actions.undo(); // the gesture was already a step
+    assert.equal(current(), 'Beto');
+    assert.equal(activeSlots(), '......');
+  });
+});
+
+describe('the framed result', () => {
+  it('disappears when the hours or the people change', () => {
+    const block = { start: 0, end: 2 };
+    actions.showBlock(block);
+    assert.equal(store.getState().shownBlock, block);
+    actions.addParticipant('Beto');
+    assert.equal(store.getState().shownBlock, null);
+    actions.showBlock(block);
+    actions.undo();
+    assert.equal(store.getState().shownBlock, null);
   });
 });
