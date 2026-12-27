@@ -24,6 +24,8 @@
     "link-size": "node scripts/link-size.js",
     "decode-link": "node scripts/decode-link.js",
     "check:holidays": "node scripts/check-holiday-api.js",
+    "lighthouse": "node scripts/lighthouse.js",
+    "loading": "node scripts/loading.js",
     "check": "npm run lint && npm run format:check && npm test"
   },
   "devDependencies": {
