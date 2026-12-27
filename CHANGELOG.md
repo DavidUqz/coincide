@@ -23,6 +23,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - A slow click near the edge of the window marked several hours, because the calendar scrolled under the pointer.
 - On some phones the calendar jumped while marking, when the hours of a person needed more space.
 - A drag that started on the text of a block did not end if the button was released outside the calendar.
+- Undoing with the keyboard no longer loses the focus when a person disappears or moves in the list.
 - On a touch screen, the names of who is missing no longer disappear when the finger is lifted.
 - The view of the group no longer explains how to mark hours with the keyboard, because nothing can be marked there.
 - A title with a very long word no longer makes the page wider than the screen.
