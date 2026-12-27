@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
 
 - Save any of the options as an `.ics` file, which calendar apps can import.
@@ -77,7 +79,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Brute-force version of the same search, used as a reference for tests and benchmarks.
 - Benchmark of both searches (`npm run bench`), with the method and the results in `docs/benchmarks.md`.
 
-[Unreleased]: https://github.com/DavidUqz/coincide/compare/v0.4.0...main
+[Unreleased]: https://github.com/DavidUqz/coincide/compare/v1.0.0...main
+[1.0.0]: https://github.com/DavidUqz/coincide/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/DavidUqz/coincide/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/DavidUqz/coincide/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DavidUqz/coincide/compare/v0.1.0...v0.2.0
