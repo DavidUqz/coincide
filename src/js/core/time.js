@@ -100,6 +100,13 @@ export function slotInDay(event, s) {
   return s % event.slotsPerDay;
 }
 
+/** Slot at a position of a day: the inverse of dayOf and slotInDay. O(1) */
+export function slotAt(event, day, position) {
+  assertIntegerInRange('day', day, 0, event.dayStarts.length - 1);
+  assertIntegerInRange('position', position, 0, event.slotsPerDay - 1);
+  return day * event.slotsPerDay + position;
+}
+
 /** UTC ms at which slot s starts. O(1) @throws {TypeError | RangeError} */
 export function slotToInstant(event, s) {
   return event.dayStarts[dayOf(event, s)] + slotInDay(event, s) * SLOT_MS;

@@ -7,6 +7,7 @@ import {
   createEvent,
   dayOf,
   isValidWindow,
+  slotAt,
   slotInDay,
   slotToInstant,
   totalSlots,
@@ -171,6 +172,14 @@ describe('slot arithmetic', () => {
       [1, 0],
       [1, 27],
     ]);
+  });
+
+  it('finds the slot of a day and a position, the inverse operation', () => {
+    for (const s of [0, 27, 28, 55]) {
+      assert.equal(slotAt(event, dayOf(event, s), slotInDay(event, s)), s);
+    }
+    assert.throws(() => slotAt(event, 2, 0), RangeError);
+    assert.throws(() => slotAt(event, 0, 28), RangeError);
   });
 
   it('converts slots to instants', () => {

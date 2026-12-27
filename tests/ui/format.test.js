@@ -4,7 +4,7 @@ import { createEvent } from '../../src/js/core/time.js';
 
 // The formatters read the time zone when the module loads, so it has to be set before.
 process.env.TZ = 'America/Mexico_City';
-const { describeEvent, formatCount, formatDuration, formatLongDay, formatTime } =
+const { describeEvent, formatCount, formatDayParts, formatDuration, formatLongDay, formatTime } =
   await import('../../src/js/ui/format.js');
 
 const MONDAY_9AM = Date.UTC(2026, 10, 16, 15, 0);
@@ -18,6 +18,10 @@ describe('formats', () => {
 
   it('writes days in Spanish, without the comma that Intl adds', () => {
     assert.equal(formatLongDay(MONDAY_9AM), 'lunes 16 de noviembre');
+  });
+
+  it('separates the parts of a short date', () => {
+    assert.deepEqual(formatDayParts(MONDAY_9AM), { weekday: 'lun', day: '16', month: 'nov' });
   });
 
   it('writes durations', () => {
