@@ -94,6 +94,7 @@ Each one has the options that were considered and what it costs.
 | Property                 | The merge does not depend on the order, and reading is the inverse of writing                       |
 | Fuzzing                  | Random and damaged links never break the reader                                                     |
 | Golden file              | The links that people have already shared will open forever                                         |
+| Random use               | The calendar, the people and the link agree after any sequence of steps                             |
 | Browser                  | Real gestures, two devices, two tabs, no storage and hostile names, in Chromium, Firefox and WebKit |
 | Accessibility, automatic | axe in every view                                                                                   |
 | Contract                 | Every week, the real holiday API against the dates of the law                                       |

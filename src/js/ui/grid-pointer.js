@@ -40,6 +40,12 @@ export function mountGridPointer(calendar, { gesture, cellAt, isPainting }) {
 
   calendar.addEventListener('pointermove', (event) => {
     if (!gesture.isActive()) return;
+    // The button was released where the page could not see it, for example out of the window.
+    if (event.buttons === 0) {
+      gesture.end(event.pointerId);
+      event.target.releasePointerCapture(event.pointerId);
+      return;
+    }
     lastPoint = event;
     gesture.move(event.pointerId, cellUnder(event));
   });
