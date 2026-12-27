@@ -37,6 +37,9 @@ export default [
   {
     // The core is pure: no DOM, no network, no storage
     files: ['src/js/core/**/*.js'],
+    languageOptions: {
+      globals: { TextEncoder: 'readonly', TextDecoder: 'readonly' },
+    },
     rules: {
       'no-restricted-globals': [
         'error',
@@ -51,8 +54,8 @@ export default [
     },
   },
   {
-    // Tests, benchmarks and config files run in Node
-    files: ['tests/**/*.js', 'benchmarks/**/*.js', '*.config.js'],
+    // Tests, benchmarks, scripts and config files run in Node
+    files: ['tests/**/*.js', 'benchmarks/**/*.js', 'scripts/**/*.js', '*.config.js'],
     languageOptions: {
       globals: { ...globals.node },
     },

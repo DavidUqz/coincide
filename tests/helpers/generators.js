@@ -1,7 +1,8 @@
 import { createEvent } from '../../src/js/core/time.js';
 import { randomInt, randomItem } from './random.js';
 
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const FIRST_DAY = Date.UTC(2026, 10, 9, 14, 0);
 
 /**
@@ -71,3 +72,45 @@ export function randomScenario(rng) {
   );
   return { event, participants, limit: randomInt(rng, 1, 8) };
 }
+
+const NAMES = ['Ana', 'José Ñúñez', '李小龍', 'Zoë 👩‍💻', 'O’Brien', 'مريم'];
+
+/** A valid document of the shared link, with people sorted by id as the decoder returns them. */
+export function randomDocument(rng) {
+  const days = randomInt(rng, 1, 14);
+  const slotsPerDay = randomInt(rng, 1, 48);
+  const start = Date.UTC(
+    2026,
+    randomInt(rng, 0, 23),
+    randomInt(rng, 1, 28),
+    0,
+    randomInt(rng, 0, 1439),
+  );
+  const dayStarts = [start];
+  // Mostly 24 hours, but also the 23 and 25 of the days when the clocks change.
+  while (dayStarts.length < days) dayStarts.push(dayStarts.at(-1) + randomInt(rng, 24, 25) * HOUR);
+
+  const people = randomInt(rng, 0, 8);
+  const ids = new Set();
+  while (ids.size < people) ids.add(Math.floor(rng() * 2 ** 32));
+  return {
+    key: hex(Math.floor(rng() * 2 ** 32)),
+    event: createEvent({
+      title: `Junta de ${randomItem(rng, NAMES)}`,
+      dayStarts,
+      slotsPerDay,
+      minSlots: randomInt(rng, 1, slotsPerDay),
+      minAttendees: randomInt(rng, 1, 255),
+    }),
+    participants: [...ids]
+      .sort((a, b) => a - b)
+      .map((id) => ({
+        id: hex(id),
+        name: randomItem(rng, NAMES),
+        slots: randomSlots(rng, days * slotsPerDay, randomItem(rng, PROFILES)),
+        updatedAt: Math.floor(rng() * 2 ** 32),
+      })),
+  };
+}
+
+const hex = (number) => number.toString(16).padStart(8, '0');
