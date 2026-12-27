@@ -279,7 +279,7 @@ describe('a meeting that arrives in a link', () => {
       newId: () => `copy-${ids++}`,
       now: () => clock,
     });
-    copyActions.openMeeting(getDocument(store.getState()));
+    copyActions.openMeeting(getDocument(store.getState()), null);
     return { store: copy, actions: copyActions };
   }
 
@@ -358,5 +358,47 @@ describe('the order of the people', () => {
     assert.deepEqual(names(), ['Ana', 'Ángel', 'Zoe']);
     actions.renameParticipant('id-1', 'Mariana');
     assert.deepEqual(names(), ['Ángel', 'Mariana', 'Zoe']);
+  });
+});
+
+describe('who the person is', () => {
+  const state = () => store.getState();
+
+  it('is the organizer in the meeting they create', () => {
+    assert.deepEqual(
+      [state().selfId, state().isAskingWho, state().view],
+      ['id-1', false, 'person'],
+    );
+  });
+
+  it('is asked in the meeting of somebody else', () => {
+    actions.openMeeting(getDocument(state()), null);
+    assert.deepEqual([state().selfId, state().isAskingWho, state().view], [null, true, 'group']);
+    actions.chooseSelf('id-1');
+    assert.deepEqual(
+      [state().selfId, state().isAskingWho, state().view],
+      ['id-1', false, 'person'],
+    );
+  });
+
+  it('can be somebody new, or nobody', () => {
+    actions.openMeeting(getDocument(state()), null);
+    actions.addParticipant('Beto', { isSelf: true });
+    assert.equal(state().selfId, state().activeId);
+    assert.equal(state().isAskingWho, false);
+
+    actions.openMeeting(getDocument(state()), null);
+    actions.setSelf(null);
+    assert.deepEqual([state().selfId, state().isAskingWho, state().view], [null, false, 'group']);
+  });
+
+  it('is asked again if they are no longer in the meeting', () => {
+    actions.openMeeting(getDocument(state()), 'gone');
+    assert.deepEqual([state().selfId, state().isAskingWho], [null, true]);
+  });
+
+  it('does not change when they add somebody else', () => {
+    actions.addParticipant('Beto');
+    assert.equal(state().selfId, 'id-1');
   });
 });
