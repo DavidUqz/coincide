@@ -12,3 +12,4 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Availability of each participant, with range and rectangle selection.
 - Search of the best meeting blocks with prefix sums, in O(P·S) whatever the length of the meeting.
 - Brute-force version of the same search, used as a reference for tests and benchmarks.
+- Benchmark of both searches (`npm run bench`), with the method and the results in `docs/benchmarks.md`.
