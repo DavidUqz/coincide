@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   MAX_NAME_LENGTH,
   checkName,
+  comparePeople,
   findNamesake,
   normalizeName,
 } from '../../src/js/core/names.js';
@@ -46,5 +47,18 @@ describe('findNamesake', () => {
   it('does not compare a person with themselves', () => {
     assert.equal(findNamesake(people, 'Beto', 'b'), null);
     assert.equal(findNamesake(people, 'Ana', 'b'), people[0]);
+  });
+});
+
+describe('comparePeople', () => {
+  it('sorts names as in Spanish, and uses the id for equal names', () => {
+    const people = ['Zoe', 'ñandú', 'Óscar', 'Nadia', 'ana', 'Persona 10', 'Persona 9'].map(
+      (name) => ({ id: name, name }),
+    );
+    const names = people.sort(comparePeople).map(({ name }) => name);
+    assert.deepEqual(names, ['ana', 'Nadia', 'ñandú', 'Óscar', 'Persona 9', 'Persona 10', 'Zoe']);
+
+    const [one, two] = ['2', '1'].map((id) => ({ id, name: 'Ana' }));
+    assert.deepEqual([one, two].sort(comparePeople), [two, one]);
   });
 });

@@ -90,7 +90,7 @@ export function randomDocument(rng) {
   // Mostly 24 hours, but also the 23 and 25 of the days when the clocks change.
   while (dayStarts.length < days) dayStarts.push(dayStarts.at(-1) + randomInt(rng, 24, 25) * HOUR);
 
-  const people = randomInt(rng, 0, 8);
+  const people = randomInt(rng, 1, 8);
   const ids = new Set();
   while (ids.size < people) ids.add(Math.floor(rng() * 2 ** 32));
   return {

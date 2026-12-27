@@ -19,6 +19,16 @@ export function normalizeName(name) {
   return cleanText(name).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
+const collator = new Intl.Collator('es-MX', { numeric: true });
+
+/**
+ * Alphabetical order, with ñ after n and accents ignored unless they are the only difference.
+ * Everybody sees the people in the same order, whoever added them first.
+ */
+export function comparePeople(a, b) {
+  return collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1);
+}
+
 /**
  * Somebody else who is called the same. Two different people can share a name, so this is
  * something to warn about, not an error. O(P)
