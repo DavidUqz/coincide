@@ -22,8 +22,8 @@ export function mountDayNav(section) {
   const update = () => {
     const hiddenWidth = scroller.scrollWidth - scroller.clientWidth;
     nav.hidden = hiddenWidth <= 1;
-    previous.disabled = scroller.scrollLeft <= 1;
-    next.disabled = scroller.scrollLeft >= hiddenWidth - 1;
+    previous.ariaDisabled = String(scroller.scrollLeft <= 1);
+    next.ariaDisabled = String(scroller.scrollLeft >= hiddenWidth - 1);
   };
   scroller.addEventListener('scroll', update, { passive: true });
   const observer = new ResizeObserver(update);
