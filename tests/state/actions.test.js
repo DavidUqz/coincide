@@ -75,6 +75,20 @@ describe('actions', () => {
     assert.equal(activeSlots(), '......');
   });
 
+  it('discard a cancelled gesture without leaving a step', () => {
+    const before = store.getState().participants;
+    actions.preview(slotsFromPattern('######'));
+    actions.restore(before);
+    assert.equal(store.getState().participants, before);
+    assert.equal(store.getState().canUndo, false);
+  });
+
+  it('do not record how the finger behaves', () => {
+    actions.setPaintMode(true);
+    assert.equal(store.getState().paintMode, true);
+    assert.equal(store.getState().canUndo, false);
+  });
+
   it('leave no step for a gesture that changed nothing', () => {
     actions.checkpoint(store.getState().participants);
     assert.equal(store.getState().canUndo, false);

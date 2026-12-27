@@ -1,6 +1,7 @@
-import { SLOT_MS, slotAt, slotToInstant, totalSlots } from '../core/time.js';
+import { SLOT_MS, dayOf, slotAt, slotInDay, slotToInstant, totalSlots } from '../core/time.js';
 import { getActiveParticipant } from '../state/selectors.js';
 import { formatDayParts, formatLongDay, formatTime } from './format.js';
+import { mountGridPointer } from './grid-pointer.js';
 import { findRuns } from './runs.js';
 
 /**
@@ -9,14 +10,25 @@ import { findRuns } from './runs.js';
  * Rows are times and columns are days. Times are shown in the time zone of whoever is looking.
  *
  * @param {HTMLElement} section the #availability section
- * @param {{ store: object, onToggle: (slot: number) => void }} options
+ * @param {{ store: object, actions: object }} options
  */
-export function mountGrid(section, { store, onToggle }) {
+export function mountGrid(section, { store, actions }) {
   const calendar = section.querySelector('.cal');
   let cells = []; // cells[s] is the element of slot s: updating one is O(1), with no DOM search
   let painted = []; // what each cell shows now, to write only what changes
 
+  /** Position of an element in the calendar, or null if it is not a cell. */
+  const cellAt = (element) => {
+    const cell = element?.closest('.cal-cell');
+    if (!cell || !calendar.contains(cell)) return null;
+    const slot = Number(cell.dataset.slot);
+    const { event } = store.getState();
+    return { slot, day: dayOf(event, slot), position: slotInDay(event, slot) };
+  };
+  mountGridPointer(calendar, { store, actions, cellAt });
+
   store.subscribe((state, previous) => {
+    calendar.classList.toggle('is-painting', state.paintMode);
     if (state.event === null) return;
     if (state.event !== previous.event) build(state.event);
 
@@ -28,12 +40,6 @@ export function mountGrid(section, { store, onToggle }) {
     if (participant.slots !== getActiveParticipant(previous)?.slots) {
       paint(state.event, participant.slots);
     }
-  });
-
-  // One listener for the whole calendar instead of one per cell.
-  calendar.addEventListener('click', ({ target }) => {
-    const cell = target.closest('[role="gridcell"]');
-    if (cell) onToggle(Number(cell.dataset.slot));
   });
 
   function build(event) {

@@ -6,6 +6,7 @@ export const INITIAL_STATE = Object.freeze({
   event: null,
   participants: [],
   activeId: null, // who is being edited
+  paintMode: false, // on a touch screen, swiping over the calendar marks instead of scrolling
   canUndo: false,
   canRedo: false,
 });
@@ -14,8 +15,8 @@ export const INITIAL_STATE = Object.freeze({
  * Every change of the state goes through here. If each part of the interface called setState on
  * its own, sooner or later one of them would forget to leave a step in the history.
  *
- * What can be undone is the document: the participants. Choosing who is being edited is not a
- * change of the document, so it leaves no step.
+ * What can be undone is the document: the participants. Choosing who is being edited or how the
+ * finger behaves is not a change of the document, so it leaves no step.
  *
  * @param {{ store: object, history: object, newId: () => string }} dependencies
  */
@@ -84,6 +85,15 @@ export function createActions({ store, history, newId }) {
       if (before === store.getState().participants) return;
       history.record(before);
       store.setState(withHistory);
+    },
+
+    /** Discards everything previewed since `before`. */
+    restore(before) {
+      store.setState((state) => ({ ...state, participants: before }));
+    },
+
+    setPaintMode(paintMode) {
+      store.setState((state) => ({ ...state, paintMode }));
     },
 
     /** @returns {boolean} false if there was nothing to undo */

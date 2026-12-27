@@ -33,12 +33,15 @@ export function formatDayParts(instant) {
   return { weekday: valueOf('weekday'), day: valueOf('day'), month: valueOf('month') };
 }
 
-/** 1 → '30 min', 2 → '1 h', 3 → '1 h 30 min' */
+/** 1 → '30 min', 2 → '1 h', 3 → '1 h 30 min'. The number and its unit never end in different lines. */
 export function formatDuration(slots) {
   const minutes = slots * SLOT_MINUTES;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [hours > 0 && `${hours} h`, rest > 0 && `${rest} min`].filter(Boolean).join(' ') || '0 h';
+  const parts = [];
+  if (hours > 0 || rest === 0) parts.push(`${hours}\u00a0h`);
+  if (rest > 0) parts.push(`${rest}\u00a0min`);
+  return parts.join(' ');
 }
 
 /** '1 persona', '3 personas' */

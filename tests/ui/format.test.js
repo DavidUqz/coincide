@@ -25,8 +25,14 @@ describe('formats', () => {
   });
 
   it('writes durations', () => {
-    assert.deepEqual([1, 2, 3, 48].map(formatDuration), ['30 min', '1 h', '1 h 30 min', '24 h']);
-    assert.equal(formatDuration(0), '0 h');
+    const readable = (slots) => formatDuration(slots).replaceAll('\u00a0', ' ');
+    assert.deepEqual([0, 1, 2, 3, 48].map(readable), [
+      '0 h',
+      '30 min',
+      '1 h',
+      '1 h 30 min',
+      '24 h',
+    ]);
   });
 
   it('chooses singular or plural', () => {
@@ -40,7 +46,7 @@ describe('formats', () => {
     const twoDays = createEvent({ ...base, dayStarts: [MONDAY_9AM, MONDAY_9AM + DAY] });
     assert.equal(
       describeEvent(oneDay),
-      'El lunes 16 de noviembre, de 09:00 a 22:00. Buscan al menos 1 h con 3 personas o más.',
+      'El lunes 16 de noviembre, de 09:00 a 22:00. Buscan al menos 1\u00a0h con 3 personas o más.',
     );
     assert.match(describeEvent(twoDays), /^Del lunes 16 de noviembre al martes 17 de noviembre, /);
   });

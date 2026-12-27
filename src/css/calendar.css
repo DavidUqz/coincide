@@ -22,6 +22,7 @@
     width: max-content;
     min-width: 100%;
     font-variant-numeric: tabular-nums;
+    user-select: none; /* dragging marks slots, it does not select text */
   }
 
   /*
@@ -97,6 +98,11 @@
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
+    touch-action: manipulation; /* no waiting for a possible double tap */
+  }
+
+  .is-painting .cal-cell {
+    touch-action: none; /* the finger paints instead of scrolling */
   }
 
   .is-hour .cal-cell {
