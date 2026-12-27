@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  aggregateAvailability,
   assertAvailability,
   countAvailable,
   createAvailability,
@@ -120,5 +121,21 @@ describe('setRect', () => {
 describe('countAvailable', () => {
   it('counts the free slots', () => {
     assert.equal(countAvailable(slotsFromPattern('.##...|#....#|......')), 4);
+  });
+});
+
+describe('aggregateAvailability', () => {
+  it('counts how many people are free in each slot', () => {
+    const participants = [
+      '##....|......|.....#',
+      '.#....|......|.....#',
+      '.##...|......|......',
+    ].map((pattern) => ({ slots: slotsFromPattern(pattern) }));
+    const counts = aggregateAvailability(event, participants);
+    assert.equal(counts.join(''), '131000' + '000000' + '000002');
+  });
+
+  it('is all zeros without people', () => {
+    assert.equal(aggregateAvailability(event, []).join(''), '0'.repeat(18));
   });
 });
