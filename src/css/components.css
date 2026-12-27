@@ -195,8 +195,11 @@
     transition: background-color var(--quick);
   }
 
-  .button:not([aria-disabled='true']):hover {
-    background-color: var(--heat-1);
+  /* On a touch screen the hover style would stay after the tap. */
+  @media (hover: hover) {
+    .button:not([aria-disabled='true']):hover {
+      background-color: var(--heat-1);
+    }
   }
 
   .button-primary {
@@ -205,8 +208,10 @@
     color: var(--on-pen);
   }
 
-  .button-primary:not([aria-disabled='true']):hover {
-    background-color: var(--pen-strong);
+  @media (hover: hover) {
+    .button-primary:not([aria-disabled='true']):hover {
+      background-color: var(--pen-strong);
+    }
   }
 
   .button-icon {
@@ -243,6 +248,30 @@
     justify-content: space-between;
     gap: var(--space-3) var(--space-6);
     margin-bottom: var(--space-3);
+  }
+
+  .button[aria-pressed='true'] {
+    border-color: var(--on-marker);
+    background-color: var(--marker);
+    color: var(--on-marker);
+  }
+
+  .hint {
+    margin-bottom: var(--space-3);
+    color: var(--ink-soft);
+  }
+
+  /* A laptop with a touch screen matches both. */
+  @media not (any-pointer: coarse) {
+    .for-touch {
+      display: none;
+    }
+  }
+
+  @media not (any-pointer: fine) {
+    .for-mouse {
+      display: none;
+    }
   }
 
   .event-header h1 {

@@ -7,6 +7,7 @@ import { mountDayNav } from './ui/day-nav.js';
 import { mountEventHeader } from './ui/event-header.js';
 import { mountGrid } from './ui/grid.js';
 import { mountHistoryControls } from './ui/history-controls.js';
+import { mountPaintMode } from './ui/paint-mode.js';
 import { mountSetupForm } from './ui/setup-form.js';
 import { createAnnouncer } from './ui/status.js';
 
@@ -22,7 +23,8 @@ const announce = createAnnouncer($('#status'));
 
 mountEventHeader({ homeView: $('#home-view'), eventView: $('#event-view'), store });
 mountDayNav($('#availability'));
-mountGrid($('#availability'), { store, onToggle: actions.toggleSlot });
+mountGrid($('#availability'), { store, actions });
+mountPaintMode($('#paint-mode'), { store, actions });
 mountHistoryControls($('#availability'), { store, actions, announce });
 mountSetupForm($('#setup-form'), {
   today: () => new Date(),
