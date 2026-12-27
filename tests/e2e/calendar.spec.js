@@ -1,4 +1,11 @@
-import { createMeeting, expect, expectNoAxeViolations, test } from './fixtures.js';
+import {
+  addPerson,
+  choose,
+  createMeeting,
+  expect,
+  expectNoAxeViolations,
+  test,
+} from './fixtures.js';
 
 test('draws one row per half hour and one column per day', async ({ page }) => {
   await createMeeting(page, { days: '5', startHour: '9', endHour: '13' });
@@ -35,6 +42,7 @@ test('moves one day at a time when the days do not fit', async ({ page, isMobile
   const next = page.getByRole('button', { name: 'Día siguiente' });
 
   await expect(page.getByRole('button', { name: 'Día anterior' })).toBeDisabled();
+  await page.locator('.cal-scroller').scrollIntoViewIfNeeded();
   if (isMobile) {
     await expect(header('lunes 16')).toBeInViewport();
     await expect(header('martes 17')).not.toBeInViewport();
@@ -50,10 +58,40 @@ test('moves one day at a time when the days do not fit', async ({ page, isMobile
   await expect(header('domingo 29')).toBeInViewport({ ratio: 0.99 });
 });
 
-test('never makes the page scroll sideways', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await createMeeting(page, { days: '14' });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+test('fits in the narrowest screen, without scrolling the page sideways', async ({
+  page,
+  openDevice,
+}) => {
+  const expectToFit = async (view) => {
+    const [content, screen] = await view.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return [scrollWidth, clientWidth];
+    });
+    expect(content).toBeLessThanOrEqual(screen);
+  };
+  const narrow = { width: 320, height: 640 };
+  await page.setViewportSize(narrow);
+  await createMeeting(page, {
+    days: '14',
+    title: 'Unapalabramuylargaquenosepuedecortarenningunaparte',
+  });
+  await expectToFit(page);
+  await addPerson(page, 'Maximiliano Alejandro Fernández-Castañeda');
+  await expectToFit(page);
+  await choose(page, 'Todos');
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  await expectToFit(page);
+  const link = await page.locator('#shareLink').inputValue();
+
+  const visitor = await openDevice();
+  await visitor.setViewportSize(narrow);
+  await visitor.goto(link);
+  await expect(visitor.getByRole('region', { name: '¿Quién eres?' })).toBeVisible();
+  await expectToFit(visitor);
+  await page.goto('./');
+  await expect(page.getByRole('region', { name: 'Tus reuniones' })).toBeVisible();
+  await expectToFit(page);
 });
 
 for (const colorScheme of ['light', 'dark']) {

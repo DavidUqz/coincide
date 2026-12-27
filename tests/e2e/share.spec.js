@@ -48,21 +48,39 @@ test('goes back to the form and forward to the meeting', async ({ page }) => {
   await expect(heading(page)).toHaveText('Proyecto final');
 });
 
-test('joins the hours that each person marks in their own device', async ({
-  page,
-  context,
-  openDevice,
-}) => {
+test('copies the link', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await createMeeting(page);
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  await page.getByRole('button', { name: 'Copiar enlace' }).click();
+  await expect(page.getByText('Enlace copiado.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await page.locator('#shareLink').inputValue(),
+  );
+});
+
+test('leaves the link selected if the browser does not allow to copy it', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
+  });
+  await createMeeting(page);
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  await page.getByRole('button', { name: 'Copiar enlace' }).click();
+  await expect(page.getByText('Copia el texto seleccionado.')).toBeVisible();
+  const input = page.locator('#shareLink');
+  await expect(input).toBeFocused();
+  const selected = await input.evaluate((field) => field.selectionEnd - field.selectionStart);
+  expect(selected).toBe((await input.inputValue()).length);
+});
+
+test('joins the hours that each person marks in their own device', async ({ page, openDevice }) => {
   await createMeeting(page);
   await cell(page, 2).click();
   await cell(page, 3).click();
   await page.getByRole('button', { name: 'Compartir' }).click();
-  await page.getByRole('button', { name: 'Copiar enlace' }).click();
-  await expect(page.getByText('Enlace copiado.')).toBeVisible();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const link = await page.locator('#shareLink').inputValue();
   await page.getByRole('button', { name: 'Cerrar' }).click();
-  expect(link).toBe(await page.locator('#shareLink').inputValue());
 
   // Beto opens the link, adds himself and marks his hours. Meanwhile, Ana marks one more.
   const other = await openDevice();

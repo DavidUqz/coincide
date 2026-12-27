@@ -18,6 +18,10 @@
 
 ## Testing
 
+## Browser support
+
+Chrome and Edge 117, Firefox 121, and Safari 16.4 (iOS 16.4), or newer. All of them are from 2023. Every pull request runs the browser tests in Chromium, Firefox and WebKit, the engine of Safari.
+
 ## Known limitations
 
 ## License

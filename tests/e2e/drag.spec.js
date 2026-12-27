@@ -95,7 +95,8 @@ test.describe('with a finger', () => {
     await expect(selected(page)).toHaveCount(1);
   });
 
-  test('a swipe scrolls the calendar and marks nothing', async ({ page }) => {
+  test('a swipe scrolls the calendar and marks nothing', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium can receive a swipe from a test');
     await createMeeting(page);
     await page.locator('.cal-scroller').scrollIntoViewIfNeeded();
     await swipe(page, await centerOf(page, 9), await centerOf(page, 2));
@@ -107,7 +108,8 @@ test.describe('with a finger', () => {
     await expect(selected(page)).toHaveCount(0);
   });
 
-  test('a swipe marks several slots in the painting mode', async ({ page }) => {
+  test('a swipe marks several slots in the painting mode', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium can receive a swipe from a test');
     await createMeeting(page);
     const paintMode = page.getByRole('button', { name: 'Pintar' });
     await paintMode.tap();

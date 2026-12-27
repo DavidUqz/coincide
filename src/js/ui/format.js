@@ -81,10 +81,18 @@ export function formatCount(count, singular, plural) {
 /** What the group has to decide, in two sentences. */
 export function describeEvent(event) {
   const { dayStarts, slotsPerDay, minSlots, minAttendees } = event;
-  const firstDay = formatLongDay(dayStarts[0]);
-  const lastDay = formatLongDay(dayStarts.at(-1));
-  const days = dayStarts.length === 1 ? `El ${firstDay}` : `Del ${firstDay} al ${lastDay}`;
   const hours = formatSlotRange(event, 0, slotsPerDay);
   const people = formatCount(minAttendees, 'persona', 'personas');
-  return `${days}, de ${hours}. Buscan al menos ${formatDuration(minSlots)} con ${people} o más.`;
+  const goal = `Buscan al menos ${formatDuration(minSlots)} con ${people} o más.`;
+  return `${describeDays(dayStarts)}, de ${hours}. ${goal}`;
+}
+
+/** Without repeating the month: 'Del lunes 16 al domingo 22 de noviembre'. */
+function describeDays(dayStarts) {
+  const [first, last] = [dayStarts[0], dayStarts.at(-1)];
+  if (first === last) return `El ${formatLongDay(first)}`;
+  const month = / de \S+$/;
+  const [start, end] = [formatLongDay(first), formatLongDay(last)];
+  const isSameMonth = month.exec(start)[0] === month.exec(end)[0];
+  return `Del ${isSameMonth ? start.replace(month, '') : start} al ${end}`;
 }
