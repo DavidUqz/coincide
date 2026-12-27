@@ -1,5 +1,4 @@
 import { toFragment } from '../core/encoding.js';
-import { draftKeyOf } from '../services/drafts.js';
 import { getDocument } from '../state/selectors.js';
 import { resolveAddress } from './address.js';
 import { describeMerge, linkMessage } from './messages.js';
@@ -44,7 +43,7 @@ export function mountLinkSync({ store, actions, drafts, notify }) {
 
   // Another tab of this browser has changed the same meeting, maybe with the link of somebody else.
   window.addEventListener('storage', ({ key }) => {
-    const meetingKey = draftKeyOf(key);
+    const meetingKey = drafts.keyOf(key);
     if (meetingKey === null || meetingKey !== store.getState().key) return;
     const draft = drafts.load(meetingKey);
     if (draft !== null) actions.mergeMeeting(draft.meeting);
