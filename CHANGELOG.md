@@ -22,7 +22,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 - A slow click near the edge of the window marked several hours, because the calendar scrolled under the pointer.
 - On some phones the calendar jumped while marking, when the hours of a person needed more space.
-- A drag that started on the text of a block did not end if the button was released outside the calendar.
+- A drag that started on the text of a block did not end if the button was released outside the calendar. Now any drag also ends when the button is released out of the window and the browser does not say it.
 - From another time zone, a result after midnight had the date of the day before. The calendar and the summary also say now which hours belong to the next day.
 - The focus is no longer lost when undoing, closing a message, deleting the last stored meeting or going back to the first page.
 - On a touch screen, the names of who is missing no longer disappear when the finger is lifted.
