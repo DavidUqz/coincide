@@ -3,7 +3,13 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['node_modules/', 'coverage/', 'benchmarks/out/'],
+    ignores: [
+      'node_modules/',
+      'coverage/',
+      'benchmarks/out/',
+      'test-results/',
+      'playwright-report/',
+    ],
   },
   js.configs.recommended,
   {
@@ -52,6 +58,13 @@ export default [
     },
     rules: {
       'no-console': 'off',
+    },
+  },
+  {
+    // The functions given to page.evaluate() run inside the browser
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.browser },
     },
   },
 ];

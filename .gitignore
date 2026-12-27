@@ -4,6 +4,8 @@ node_modules/
 # Generated reports
 coverage/
 benchmarks/out/
+test-results/
+playwright-report/
 
 # OS / editor noise
 .DS_Store
