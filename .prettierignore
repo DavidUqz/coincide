@@ -4,3 +4,4 @@ benchmarks/out
 test-results
 playwright-report
 package-lock.json
+tests/fixtures
