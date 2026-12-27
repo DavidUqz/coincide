@@ -1,6 +1,9 @@
 import { aggregateAvailability } from '../core/availability.js';
+import { buildIcs, icsFileName } from '../core/ics.js';
 import { findBestBlocks } from '../core/scheduler.js';
+import { rangeToInstants } from '../core/time.js';
 import { getPeopleForSearch } from '../state/selectors.js';
+import { downloadText } from './download.js';
 import { formatDuration, formatLongDay, formatSlotRange } from './format.js';
 import { describeAttendance, explainNoResults } from './results-model.js';
 
@@ -59,6 +62,7 @@ function createItem({ store, actions }) {
   const day = document.createElement('span');
   const button = document.createElement('button');
   const who = document.createElement('p');
+  const exportButton = document.createElement('button');
   let block = null;
 
   element.className = 'result';
@@ -66,8 +70,12 @@ function createItem({ store, actions }) {
   button.className = 'result-hours';
   button.type = 'button';
   who.className = 'result-who';
+  exportButton.className = 'link-button';
+  exportButton.type = 'button';
+  exportButton.textContent = 'Agregar a mi calendario';
+  exportButton.addEventListener('click', () => exportBlock(store.getState(), block));
   heading.append(day, ' ', button);
-  element.append(heading, who);
+  element.append(heading, who, exportButton);
 
   const isShown = (shownBlock) => block !== null && shownBlock === block;
   const showPressed = (shownBlock) => {
@@ -85,9 +93,26 @@ function createItem({ store, actions }) {
     day.textContent = formatLongDay(event.dayStarts[block.day]);
     button.textContent = formatSlotRange(event, start, end);
     button.ariaLabel = `${button.textContent}, ver en el calendario`;
+    exportButton.ariaLabel = `${exportButton.textContent}: ${day.textContent}, ${button.textContent}`;
     const attendance = describeAttendance(participants, ({ id }) => attendeeIds.includes(id));
     who.textContent = `${formatDuration(end - start)}. ${attendance}`;
   }
 
   return { element, showBlock, showPressed };
+}
+
+function exportBlock({ key, event, participants }, { start, end, attendeeIds }) {
+  const { startsAt, endsAt } = rangeToInstants(event, start, end);
+  downloadText({
+    name: icsFileName(event.title),
+    type: 'text/calendar;charset=utf-8',
+    text: buildIcs({
+      uid: `${key}-${startsAt}@coincide.daviduqz.github.io`,
+      title: event.title,
+      description: describeAttendance(participants, ({ id }) => attendeeIds.includes(id)),
+      startsAt,
+      endsAt,
+      createdAt: Date.now(),
+    }),
+  });
 }

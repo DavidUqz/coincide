@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { addPerson, createMeeting, expect, test } from './fixtures.js';
 
 const cell = (page, slot) => page.locator(`[data-slot="${slot}"]`);
@@ -40,7 +41,7 @@ test('frames the chosen result in the calendar of the group', async ({ page }) =
   await page.keyboard.press('Shift+ArrowDown');
   await page.keyboard.press('Control+Home');
 
-  const result = results(page).getByRole('button', { name: '20:00 a 22:00' });
+  const result = results(page).getByRole('button', { name: /^20:00 a 22:00/ });
   await result.click();
   await expect(result).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('radio', { name: 'Todos' })).toBeChecked();
@@ -61,4 +62,23 @@ test('frames the chosen result in the calendar of the group', async ({ page }) =
   await result.click();
   await expect(result).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.cal-shown')).toBeHidden();
+});
+
+test('saves a result as a file for the calendar of the person', async ({ page }) => {
+  await createMeeting(page, { startHour: '9', endHour: '13', title: 'Revisión final' });
+  await mark(page, 1, 2, 3);
+  await addPerson(page, 'Beto');
+  await mark(page, 1, 2, 3, 4);
+
+  const waiting = page.waitForEvent('download');
+  await results(page)
+    .getByRole('button', { name: 'Agregar a mi calendario: lunes 16 de noviembre, 09:30 a 11:00' })
+    .click();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toBe('revision-final.ics');
+  const lines = (await readFile(await download.path(), 'utf8')).split('\r\n');
+  expect(lines).toContain('SUMMARY:Revisión final');
+  expect(lines).toContain('DESCRIPTION:Pueden todos\\, 2 de 2.');
+  expect(lines).toContain('DTSTART:20261116T153000Z'); // 9:30 in Mexico City
+  expect(lines).toContain('DTEND:20261116T170000Z');
 });
