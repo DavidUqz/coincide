@@ -46,7 +46,7 @@ test('the calendar stays in its place while somebody marks', async ({ page }) =>
   }
 });
 
-test('shows how many people can in the view of the group', async ({ page }) => {
+test('shows how many people can in the view of the group', async ({ page, isMobile }) => {
   await createMeeting(page, { startHour: '9', endHour: '12' });
   for (const slot of [0, 1, 2]) await cell(page, slot).click();
   await addPerson(page, 'Beto');
@@ -63,7 +63,8 @@ test('shows how many people can in the view of the group', async ({ page }) => {
   );
 
   // The calendar only says how many. The line above it says who.
-  await cell(page, 3).click();
+  if (isMobile) await cell(page, 3).tap();
+  else await cell(page, 3).click();
   await expect(page.locator('#group-hint')).toHaveText(
     'Lunes 16 de noviembre, 10:30 a 11:00. Puede 1 de 2. Falta Ana.',
   );

@@ -111,6 +111,7 @@ export function mountGrid(section, { store, actions }) {
 
   function paintPerson(event, { name, slots }) {
     calendar.ariaLabel = `Disponibilidad de ${name}`;
+    calendar.setAttribute('aria-describedby', 'keyboard-help');
     calendar.ariaMultiSelectable = 'true';
     calendar.ariaReadOnly = null;
     paint(personLooks(event, slots), (slot) => ({
@@ -122,6 +123,7 @@ export function mountGrid(section, { store, actions }) {
   function paintGroup(event, participants) {
     const counts = aggregateAvailability(event, participants);
     calendar.ariaLabel = 'Disponibilidad del grupo';
+    calendar.removeAttribute('aria-describedby'); // Space does not mark anything here
     calendar.ariaMultiSelectable = null;
     calendar.ariaReadOnly = 'true';
     paint(groupLooks(event, counts, participants.length), (slot) => ({

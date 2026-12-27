@@ -65,7 +65,7 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
   // "yes" without reading.
   removeButton.addEventListener('click', () => {
     actions.removeParticipant(editing.id);
-    announce(`${editing.name} ya no está en la reunión. Control con Z lo deshace.`);
+    announce(`${editing.name} ya no está en la reunión. Puedes deshacerlo.`);
     dialog.close();
     onClose();
   });
