@@ -1,0 +1,85 @@
+/* A later layer always wins over an earlier one, whatever the specificity of the selectors. */
+@layer reset, base, layout, components, utilities;
+
+/*
+ * A school notebook: graph paper, a blue pen and a yellow highlighter.
+ * Yellow always means "I can". Blue is for actions and for how many people coincide.
+ * tests/ui/contrast.test.js checks the contrast of every pair that carries text or state.
+ */
+:root {
+  color-scheme: light dark;
+
+  --paper: #f7faff;
+  --surface: #ffffff;
+  --ink: #17233f;
+  --ink-soft: #52607a;
+  --line: #dbe5f3;
+  --line-strong: #a3b6d1;
+  --control: #74849f;
+  --pen: #2443bd;
+  --pen-strong: #1a3396;
+  --on-pen: #ffffff;
+  --marker: #ffe14a;
+  --on-marker: #17233f;
+  --marker-edge: #2443bd;
+  --red: #bf1f38;
+
+  /* People who coincide, from few to all */
+  --heat-1: #dfe8fc;
+  --heat-2: #b3c6f6;
+  --heat-3: #7d9bec;
+  --heat-4: #2443bd;
+  --on-heat-1: #17233f;
+  --on-heat-2: #17233f;
+  --on-heat-3: #17233f;
+  --on-heat-4: #ffffff;
+
+  /* Type: the fonts of the system, so there is nothing to download */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.3rem + 1vw, 1.875rem);
+  --text-hero: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius: 0.25rem;
+  --quick: 120ms;
+
+  /* One square of the paper is one slot of the calendar */
+  --square: 1.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0d1730;
+    --surface: #13203d;
+    --ink: #e9eefa;
+    --ink-soft: #a7b6d3;
+    --line: #213357;
+    --line-strong: #4a6394;
+    --control: #7488b3;
+    --pen: #a4bcff;
+    --pen-strong: #c6d5ff;
+    --on-pen: #0d1730;
+    --marker-edge: #17233f;
+    --red: #ff9aa5;
+
+    --heat-1: #1c3062;
+    --heat-2: #27458c;
+    --heat-3: #3f66c4;
+    --heat-4: #a4bcff;
+    --on-heat-1: #e9eefa;
+    --on-heat-2: #e9eefa;
+    --on-heat-3: #ffffff;
+    --on-heat-4: #0d1730;
+  }
+}

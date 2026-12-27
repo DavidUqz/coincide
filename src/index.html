@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Explained in docs/adr/0004. It must come before anything it has to protect. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coincide: encuentra la hora en que todos pueden</title>
+    <meta
+      name="description"
+      content="Cada quien marca cuándo puede, comparten un enlace y Coincide les dice en qué horarios coinciden. Sin cuentas y sin servidor."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Relative paths: GitHub Pages serves the site from /coincide/, not from the root. -->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <header class="site-header">
+      <a class="brand" href="./">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect class="mark-one" x="3" y="3" width="18" height="18" rx="2" />
+          <rect class="mark-two" x="11" y="11" width="18" height="18" rx="2" />
+          <rect class="mark-both" x="11" y="11" width="10" height="10" />
+        </svg>
+        Coincide
+      </a>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class="home" id="home-view">
+        <section class="intro">
+          <h1>Encuentra la hora en que todos pueden</h1>
+          <p class="lead">
+            Cada quien marca cuándo puede, comparten un enlace y Coincide les dice en qué horarios
+            coinciden. Sin cuentas y sin servidor.
+          </p>
+
+          <svg class="overlap" viewBox="0 0 350 172" role="img" aria-labelledby="overlap-title">
+            <title id="overlap-title">
+              Ejemplo: Ana puede de 9:00 a 12:00, Beto de 10:00 a 13:30 y Cami de 10:30 a 12:30.
+              Coinciden de 10:30 a 12:00.
+            </title>
+            <g class="overlap-hours" text-anchor="middle">
+              <text x="64" y="12">9:00</text>
+              <text x="120" y="12">10:00</text>
+              <text x="176" y="12">11:00</text>
+              <text x="232" y="12">12:00</text>
+              <text x="288" y="12">13:00</text>
+            </g>
+            <path class="overlap-grid" d="M64 20V138M120 20V138M176 20V138M232 20V138M288 20V138" />
+            <g class="overlap-people">
+              <text x="0" y="48">Ana</text>
+              <text x="0" y="84">Beto</text>
+              <text x="0" y="120">Cami</text>
+            </g>
+            <g class="overlap-strokes">
+              <path d="M66 32 L233 30 L230 55 L63 56 Z" />
+              <path d="M122 67 L318 66 L314 91 L119 92 Z" />
+              <path d="M150 103 L262 102 L258 127 L147 128 Z" />
+            </g>
+            <rect class="overlap-band" x="148" y="22" width="84" height="114" rx="3" />
+            <text class="overlap-result" x="190" y="160" text-anchor="middle">
+              Coinciden de 10:30 a 12:00
+            </text>
+          </svg>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Tus horarios viajan dentro del enlace, no se guardan en ningún servidor.</p>
+      <p><a href="https://github.com/DavidUqz/coincide">Código en GitHub</a></p>
+    </footer>
+  </body>
+</html>
