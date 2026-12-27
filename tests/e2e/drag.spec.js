@@ -63,6 +63,19 @@ test.describe('with a mouse', () => {
     await expect(selected(page)).toHaveCount(1);
   });
 
+  test('ends the drag when the button is released out of the window', async ({ page }) => {
+    await createMeeting(page);
+    const [start, end] = [await centerOf(page, 2), await centerOf(page, 5)];
+    await drag(page, start, end);
+    await page.mouse.move(-20, end.y);
+    await page.mouse.up(); // Firefox does not tell the page, at least when a test does it
+
+    await page.mouse.move(start.x, start.y);
+    await expect(selected(page)).toHaveCount(4);
+    await page.getByRole('button', { name: 'Agregar a alguien' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
   test('goes back to how it was with Escape', async ({ page }) => {
     await createMeeting(page);
     await drag(page, await centerOf(page, 2), await centerOf(page, 8));

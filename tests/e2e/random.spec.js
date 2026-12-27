@@ -50,6 +50,9 @@ const ACTIONS = {
     await page.mouse.move(x + right, y + down, { steps: randomInt(rng, 1, 10) });
     if (rng() < 0.2) await page.keyboard.press('Escape');
     await page.mouse.up();
+    // Firefox does not tell the page that the button was released out of the window, at least when
+    // a test does it. The app knows when the mouse comes back.
+    await page.mouse.move(x, y);
   },
 
   async 'use the keyboard'({ page, rng }) {
