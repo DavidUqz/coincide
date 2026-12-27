@@ -27,6 +27,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Undoing with the keyboard no longer loses the focus when a person disappears or moves in the list.
 - On a touch screen, the names of who is missing no longer disappear when the finger is lifted.
 - The view of the group no longer explains how to mark hours with the keyboard, because nothing can be marked there.
+- With the letters at twice their size, the page is no longer wider than a phone.
+- The first slot of a block also says the hours of the whole block to screen readers.
 - A title with a very long word no longer makes the page wider than the screen.
 
 ## [0.4.0] - 2026-12-27
