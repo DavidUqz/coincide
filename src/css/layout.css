@@ -51,7 +51,32 @@
 
   .event {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-8) clamp(var(--space-6), 4vw, var(--space-12));
     padding-block: var(--space-4) var(--space-8);
+  }
+
+  .event > * {
+    min-width: 0; /* the calendar scrolls inside its frame instead of stretching the page */
+  }
+
+  @media (width >= 64rem) {
+    .event {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      align-items: start;
+    }
+
+    .event-header {
+      grid-column: 1 / -1;
+    }
+
+    .results {
+      position: sticky;
+      top: var(--space-6);
+    }
+
+    /* As tall as the row of the other heading, which has buttons */
+    .results h2 {
+      line-height: 2.75rem;
+    }
   }
 }

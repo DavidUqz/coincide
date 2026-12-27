@@ -113,6 +113,17 @@ export function slotToInstant(event, s) {
 }
 
 /**
+ * When a range of slots of one day starts and ends. slotToInstant(end) would be wrong: after the
+ * last slot of a day comes the first one of the next day, and after the last one, nothing. O(1)
+ *
+ * @returns {{ startsAt: number, endsAt: number }} UTC ms
+ */
+export function rangeToInstants(event, start, end) {
+  const startsAt = slotToInstant(event, start);
+  return { startsAt, endsAt: startsAt + (end - start) * SLOT_MS };
+}
+
+/**
  * True if the slots [start, start + length) exist and belong to a single day. The last slot of a
  * day and the first slot of the next one have consecutive numbers, but hours pass between them.
  * It answers a question, so it never throws. O(1)

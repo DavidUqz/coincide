@@ -76,6 +76,15 @@ export function setRect(event, slots, { fromDay, toDay, fromSlot, toSlot }, valu
   return copy;
 }
 
+/** How many people are free in each slot. O(P·S) */
+export function aggregateAvailability(event, participants) {
+  const counts = new Uint16Array(totalSlots(event));
+  for (const { slots } of participants) {
+    for (let s = 0; s < counts.length; s++) counts[s] += slots[s];
+  }
+  return counts;
+}
+
 /** Number of free slots. O(S) */
 export function countAvailable(slots) {
   let count = 0;

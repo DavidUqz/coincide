@@ -25,11 +25,10 @@ export function mountGridPointer(calendar, { gesture, cellAt, isPainting }) {
     const paints = event.pointerType !== 'touch' || isPainting();
     if (cell === null || !gesture.start({ pointerId, cell, paints }) || !paints) return;
 
-    event.preventDefault();
-    calendar.setPointerCapture(pointerId); // keep receiving events outside the calendar
-    // With the capture the browser no longer knows which cell was pressed. Focusing it lets the
-    // person continue from there with the keyboard.
-    event.target.closest('[tabindex]').focus({ preventScroll: true });
+    // Keep receiving events outside the calendar. The cell, and not the calendar, captures the
+    // pointer because the browser gives the focus to whoever captures it: that way it is possible
+    // to continue from there with the keyboard.
+    event.target.closest('.cal-cell').setPointerCapture(pointerId);
     lastPoint = event;
     requestAnimationFrame(scrollNearEdges);
   });

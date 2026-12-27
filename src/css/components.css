@@ -241,13 +241,200 @@
     gap: var(--space-2);
   }
 
+  .button-danger {
+    color: var(--red);
+  }
+
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3) var(--space-6);
-    margin-bottom: var(--space-3);
+    min-height: 3rem; /* the same in both views, so the calendar does not move */
+    margin-block: var(--space-3);
+  }
+
+  .toolbar .hint {
+    flex: 1 1 18rem;
+  }
+
+  /* It always takes the same room. If the calendar moved when the text changes, another hour
+     would end up under the pointer and change the text again. */
+  #group-hint {
+    display: grid;
+    align-content: safe center;
+    height: 3lh;
+    overflow: hidden;
+  }
+
+  @media (width >= 40rem) {
+    #group-hint {
+      height: 2lh;
+    }
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .chip {
+    position: relative; /* contains the hidden radio button */
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--control);
+    border-radius: 1.375rem;
+    background-color: var(--surface);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chip-hours {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .chip:has(:checked) {
+    border-color: var(--pen);
+    background-color: var(--pen);
+    color: var(--on-pen);
+  }
+
+  .chip:has(:checked) .chip-hours {
+    color: inherit;
+  }
+
+  .chip:has(:focus-visible) {
+    outline: 3px solid var(--pen);
+    outline-offset: 2px;
+  }
+
+  .dialog {
+    width: min(26rem, 100% - 2rem);
+    margin: auto; /* the reset removes the one that centers it */
+    padding: var(--space-6);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+
+  .dialog::backdrop {
+    background-color: rgb(13 23 48 / 0.6);
+  }
+
+  .dialog-form {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .field-warning {
+    font-size: var(--text-sm);
+  }
+
+  .field-warning:empty {
+    display: none;
+  }
+
+  .results .hint {
+    margin-top: var(--space-1);
+  }
+
+  .results ol {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--line-strong);
+    counter-reset: result;
+  }
+
+  .result {
+    position: relative;
+    padding: var(--space-3) var(--space-3) var(--space-3) 2.75rem;
+    border-bottom: 1px solid var(--line-strong);
+    counter-increment: result;
+  }
+
+  .result::before {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--ink-soft);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    content: counter(result);
+  }
+
+  /* The same frame as in the calendar */
+  .result:has([aria-pressed='true']) {
+    outline: 3px solid var(--ink);
+    outline-offset: -2px;
+    border-radius: var(--radius);
+  }
+
+  .result h3 {
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+
+  .result-day {
+    display: block;
+  }
+
+  .result-day::first-letter {
+    text-transform: uppercase;
+  }
+
+  .result-hours {
+    min-height: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pen);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .result-hours:hover {
+    color: var(--pen-strong);
+    text-decoration-thickness: 2px;
+  }
+
+  .result-who {
+    color: var(--ink-soft);
+  }
+
+  .results-empty {
+    margin-top: var(--space-3);
+    color: var(--ink-soft);
   }
 
   .button[aria-pressed='true'] {
@@ -257,8 +444,12 @@
   }
 
   .hint {
-    margin-bottom: var(--space-3);
     color: var(--ink-soft);
+  }
+
+  .hint b {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   /* A laptop with a touch screen matches both. */

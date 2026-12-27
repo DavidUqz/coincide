@@ -4,11 +4,11 @@
  * of the device, which is a hidden input.
  */
 
+import { checkName } from '../core/names.js';
 import { cleanText } from '../core/text.js';
 import { MAX_DAYS, SLOT_MINUTES, checkEventInput } from '../core/time.js';
 import { checkIntegerInRange } from '../core/validate.js';
 
-export const MAX_NAME_LENGTH = 40;
 export const DURATIONS = [30, 60, 90, 120, 180]; // minutes
 
 /** Order of the fields on the screen. The error summary follows it. */
@@ -62,10 +62,9 @@ export function validateSetup(raw) {
   const endHourIssue =
     checkIntegerInRange('endHour', endHour, 1, 24) ??
     (endHour <= startHour ? { field: 'endHour', code: 'order' } : null);
+  const nameIssue = checkName(ownerName);
   const formIssues = [
-    ownerName.length < 1 || ownerName.length > MAX_NAME_LENGTH
-      ? { field: 'ownerName', code: 'length', min: 1, max: MAX_NAME_LENGTH }
-      : null,
+    nameIssue && { ...nameIssue, field: 'ownerName' },
     date === null ? { field: 'startDate', code: 'invalid' } : null,
     daysIssue,
     startHourIssue,

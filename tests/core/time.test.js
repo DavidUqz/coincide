@@ -9,6 +9,7 @@ import {
   isValidWindow,
   slotAt,
   slotInDay,
+  rangeToInstants,
   slotToInstant,
   totalSlots,
 } from '../../src/js/core/time.js';
@@ -200,6 +201,20 @@ describe('slot arithmetic', () => {
       assert.throws(() => locate(event, 2.5), TypeError);
     });
   }
+});
+
+describe('rangeToInstants', () => {
+  const event = makeEvent();
+
+  it('ends where the last slot of the range ends', () => {
+    const range = rangeToInstants(event, 2, 5);
+    assert.deepEqual(range, { startsAt: MON_8AM + 2 * SLOT_MS, endsAt: MON_8AM + 5 * SLOT_MS });
+  });
+
+  it('does not jump to the next day at the end of a day, nor fail at the end of the event', () => {
+    assert.equal(rangeToInstants(event, 26, 28).endsAt, MON_8AM + 28 * SLOT_MS);
+    assert.equal(rangeToInstants(event, 54, 56).endsAt, MON_8AM + DAY + 28 * SLOT_MS);
+  });
 });
 
 describe('isValidWindow', () => {

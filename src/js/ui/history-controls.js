@@ -22,7 +22,7 @@ export function mountHistoryControls(section, { store, actions, announce }) {
   document.addEventListener('keydown', (event) => {
     if (!event.ctrlKey && !event.metaKey) return;
     // Inside a text field, these keys belong to the text.
-    if (event.target.closest('input, textarea, select, dialog')) return;
+    if (event.target.closest('input:not([type="radio"]), textarea, dialog')) return;
     if (store.getState().event === null) return;
 
     const key = event.key.toLowerCase(); // with Shift it arrives in upper case

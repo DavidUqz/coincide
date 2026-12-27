@@ -41,6 +41,17 @@ export async function createMeeting(page, fields = {}) {
   await page.getByRole('button', { name: 'Crear reunión' }).click();
 }
 
+export async function addPerson(page, name) {
+  await page.getByRole('button', { name: 'Agregar a alguien' }).click();
+  await page.getByRole('dialog').getByLabel('Nombre').fill(name);
+  await page.getByRole('dialog').getByRole('button', { name: 'Agregar' }).click();
+}
+
+/** Shows the hours of a person, or of everybody with "Todos". */
+export async function choose(page, name) {
+  await page.locator('.chip', { hasText: name }).click();
+}
+
 /** Automatic accessibility rules. They find some kinds of problems, not all of them. */
 export async function expectNoAxeViolations(page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
