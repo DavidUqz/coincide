@@ -11,7 +11,7 @@ test('undoes and redoes with the buttons', async ({ page }) => {
   await cell(page, 2).click();
   await undo.click();
   await expect(cell(page, 2)).toHaveAttribute('aria-selected', 'false');
-  await expect(page.getByRole('status')).toHaveText('Cambio deshecho');
+  await expect(page.locator('#status')).toHaveText('Cambio deshecho');
   await expect(undo).toBeDisabled();
   await expect(undo).toBeFocused(); // the keyboard does not lose its place
 
