@@ -34,23 +34,24 @@ export function findBestBlocksBruteForce(event, participants, { limit = 5 } = {}
   }
 
   return runs
-    .map(({ start, lastStart, day, ids }) =>
-      Object.freeze({
+    .sort((a, b) => {
+      if (a.ids.length !== b.ids.length) return b.ids.length - a.ids.length;
+      const [lengthA, lengthB] = [a.lastStart - a.start, b.lastStart - b.start];
+      if (lengthA !== lengthB) return lengthB - lengthA;
+      return a.start - b.start;
+    })
+    .slice(0, limit)
+    .map(({ start, lastStart, day, ids }) => {
+      const attending = new Set(ids);
+      const missing = participants.map((p) => p.id).filter((id) => !attending.has(id));
+      return Object.freeze({
         start,
         end: lastStart + event.minSlots,
         day,
         attendeeIds: Object.freeze(ids),
-        missingIds: Object.freeze(participants.map((p) => p.id).filter((id) => !ids.includes(id))),
-      }),
-    )
-    .sort((a, b) => {
-      if (a.attendeeIds.length !== b.attendeeIds.length) {
-        return b.attendeeIds.length - a.attendeeIds.length;
-      }
-      if (a.end - a.start !== b.end - b.start) return b.end - b.start - (a.end - a.start);
-      return a.start - b.start;
-    })
-    .slice(0, limit);
+        missingIds: Object.freeze(missing),
+      });
+    });
 }
 
 /** Stops at the first busy slot, as anyone would write it. Without this the baseline would cheat. */
