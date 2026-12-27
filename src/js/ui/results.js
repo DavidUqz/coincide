@@ -1,5 +1,6 @@
 import { aggregateAvailability } from '../core/availability.js';
 import { findBestBlocks } from '../core/scheduler.js';
+import { getPeopleForSearch } from '../state/selectors.js';
 import { formatDuration, formatLongDay, formatSlotRange } from './format.js';
 import { describeAttendance, explainNoResults } from './results-model.js';
 
@@ -19,8 +20,10 @@ export function mountResults(section, { store, actions }) {
   let isScheduled = false;
   store.subscribe((state, previous) => {
     for (const { showPressed } of items) showPressed(state.shownBlock);
-    if (state.event === previous.event && state.participants === previous.participants) return;
-    if (isScheduled) return;
+    const isSame = ['event', 'participants', 'holidays', 'skipHolidays'].every(
+      (name) => state[name] === previous[name],
+    );
+    if (isSame || isScheduled) return;
     isScheduled = true;
     requestAnimationFrame(() => {
       isScheduled = false;
@@ -28,10 +31,12 @@ export function mountResults(section, { store, actions }) {
     });
   });
 
-  function render({ event, participants }) {
+  function render(state) {
+    const { event, participants } = state;
     if (event === null) return;
     const start = performance.now();
-    const blocks = findBestBlocks(event, participants, { limit: LIMIT });
+    const people = getPeopleForSearch(state);
+    const blocks = findBestBlocks(event, people, { limit: LIMIT });
     performance.measure('results:search', { start });
 
     items.forEach(({ showBlock }, i) => showBlock(event, participants, blocks[i] ?? null));
@@ -40,7 +45,10 @@ export function mountResults(section, { store, actions }) {
     order.hidden = isEmpty;
     empty.hidden = !isEmpty;
     empty.textContent = isEmpty
-      ? explainNoResults(event, participants, aggregateAvailability(event, participants))
+      ? explainNoResults(event, people, {
+          counts: aggregateAvailability(event, people),
+          countsWithHolidays: aggregateAvailability(event, participants),
+        })
       : '';
   }
 }

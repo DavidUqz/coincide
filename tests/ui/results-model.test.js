@@ -28,12 +28,18 @@ describe('describeAttendance', () => {
 });
 
 describe('explainNoResults', () => {
-  const explain = (minSlots, minAttendees, participants, counts) =>
-    withoutNbsp(explainNoResults({ minSlots, minAttendees }, participants, counts));
+  const explain = (minSlots, minAttendees, participants, counts, countsWithHolidays = counts) =>
+    withoutNbsp(
+      explainNoResults({ minSlots, minAttendees }, participants, { counts, countsWithHolidays }),
+    );
   const team = people('Ana', 'Beto', 'Cami');
 
   it('invites to start when nobody has marked anything', () => {
     assert.match(explain(2, 2, people('Ana'), [0, 0, 0]), /^Aquí aparecerán/);
+  });
+
+  it('says that the only hours are on holidays', () => {
+    assert.match(explain(1, 2, team, [0, 0], [3, 0]), /^Todas las horas marcadas son de días fest/);
   });
 
   it('asks for more people before anything else', () => {

@@ -10,6 +10,7 @@ const {
   formatDayParts,
   formatDuration,
   formatHours,
+  formatIsoDate,
   formatLongDay,
   formatNames,
   formatSlotRange,
@@ -27,6 +28,12 @@ describe('formats', () => {
 
   it('writes days in Spanish, without the comma that Intl adds', () => {
     assert.equal(formatLongDay(MONDAY_9AM), 'lunes 16 de noviembre');
+  });
+
+  it('writes the local date, which can be another one in UTC', () => {
+    const at10pm = Date.UTC(2026, 10, 17, 4, 0);
+    assert.equal(new Date(at10pm).toISOString().slice(0, 10), '2026-11-17');
+    assert.equal(formatIsoDate(at10pm), '2026-11-16');
   });
 
   it('separates the parts of a short date', () => {

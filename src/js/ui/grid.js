@@ -46,9 +46,17 @@ export function mountGrid(section, { store, actions }) {
     calendar.classList.toggle('is-painting', state.paintMode && person !== null);
 
     if (event !== previous.event) build(event);
+    const hasNewHolidays = state.holidays !== previous.holidays;
+    if (hasNewHolidays) markHolidays(event, state.holidays);
+
+    // Both functions only write what changes, so painting again is cheap.
     if (person !== null) {
-      if (person !== getEditedParticipant(previous)) paintPerson(event, person);
-    } else if (participants !== previous.participants || state.view !== previous.view) {
+      if (person !== getEditedParticipant(previous) || hasNewHolidays) paintPerson(event, person);
+    } else if (
+      participants !== previous.participants ||
+      state.view !== previous.view ||
+      hasNewHolidays
+    ) {
       paintGroup(event, participants);
     }
     if (state.shownBlock !== previous.shownBlock) showFrame(event, state.shownBlock);
@@ -68,9 +76,7 @@ export function mountGrid(section, { store, actions }) {
       row.append(rowHeader(formatTime(slotToInstant(event, position)), startsHour));
       for (let day = 0; day < dayStarts.length; day++) {
         const slot = slotAt(event, day, position);
-        const instant = slotToInstant(event, slot);
-        const hours = `${formatTime(instant)} a ${formatTime(instant + SLOT_MS)}`;
-        labels[slot] = `${formatLongDay(instant)}, ${hours}`;
+        labels[slot] = labelOf(event, slot, null);
         cells[slot] = element('div', { role: 'gridcell', className: 'cal-cell', tabIndex: -1 });
         cells[slot].dataset.slot = String(slot);
         row.append(cells[slot]);
@@ -84,6 +90,23 @@ export function mountGrid(section, { store, actions }) {
     calendar.replaceChildren(headerRow(event), ...rows, frame);
     keyboard.reset();
     performance.measure('grid:build', { start }); // visible in the Performance tab of DevTools
+  }
+
+  /** The holidays arrive later than the event, if they arrive. */
+  function markHolidays(event, holidays) {
+    const headers = calendar.querySelectorAll('.cal-day');
+    holidays.forEach((name, day) => {
+      headers[day].querySelector('.cal-holiday')?.remove();
+      headers[day].ariaLabel = dayLabel(event, day, name);
+      if (name !== null) {
+        headers[day].append(element('span', { className: 'cal-holiday', textContent: name }));
+      }
+      for (let position = 0; position < event.slotsPerDay; position++) {
+        const slot = slotAt(event, day, position);
+        labels[slot] = labelOf(event, slot, name);
+        cells[slot].classList.toggle('is-holiday', name !== null);
+      }
+    });
   }
 
   function paintPerson(event, { name, slots }) {
@@ -164,27 +187,41 @@ function headerRow(event) {
   const corner = element('div', { role: 'columnheader', className: 'cal-corner' });
   corner.append(element('span', { className: 'visually-hidden', textContent: 'Hora' }));
 
-  const firstTime = formatTime(event.dayStarts[0]);
-  const days = event.dayStarts.map((instant) => {
+  const days = event.dayStarts.map((instant, index) => {
     const { weekday, day, month } = formatDayParts(instant);
     const header = element('div', { role: 'columnheader', className: 'cal-day' });
-    header.ariaLabel = formatLongDay(instant);
+    header.ariaLabel = dayLabel(event, index, null);
     header.append(
       element('span', { className: 'cal-weekday', textContent: weekday }),
       element('span', { className: 'cal-number', textContent: day }),
       element('span', { className: 'cal-month', textContent: month }),
     );
-    // With a change of clocks in the middle, some days do not start at the time of the first row.
-    const time = formatTime(instant);
-    if (time !== firstTime) {
-      header.append(element('span', { className: 'cal-shift', textContent: `desde ${time}` }));
-      header.ariaLabel += `, empieza a las ${time}`;
+    if (hasOwnTime(event, index)) {
+      const text = `desde ${formatTime(instant)}`;
+      header.append(element('span', { className: 'cal-shift', textContent: text }));
     }
     return header;
   });
 
   row.append(corner, ...days);
   return row;
+}
+
+/** With a change of clocks in the middle, some days do not start at the time of the first row. */
+function hasOwnTime({ dayStarts }, day) {
+  return formatTime(dayStarts[day]) !== formatTime(dayStarts[0]);
+}
+
+function dayLabel(event, day, holiday) {
+  const instant = event.dayStarts[day];
+  const start = hasOwnTime(event, day) ? `empieza a las ${formatTime(instant)}` : null;
+  return [formatLongDay(instant), holiday, start].filter(Boolean).join(', ');
+}
+
+function labelOf(event, slot, holiday) {
+  const instant = slotToInstant(event, slot);
+  const hours = `${formatTime(instant)} a ${formatTime(instant + SLOT_MS)}`;
+  return [formatLongDay(instant), holiday, hours].filter(Boolean).join(', ');
 }
 
 function rowHeader(time, startsHour) {

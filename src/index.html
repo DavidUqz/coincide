@@ -5,7 +5,7 @@
     <!-- Explained in docs/adr/0004. It must come before anything it has to protect. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://nagerholidays.com; base-uri 'none'; form-action 'self'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Coincide: encuentra la hora en que todos pueden</title>
@@ -346,6 +346,18 @@
           </p>
           <ol></ol>
           <p class="results-empty"></p>
+
+          <div class="holidays" id="holidays" hidden>
+            <h3>Días festivos</h3>
+            <ul id="holidays-list"></ul>
+            <label class="check">
+              <input type="checkbox" id="skip-holidays" checked />
+              No proponer días festivos
+            </label>
+          </div>
+          <p class="hint" id="holidays-failure" hidden>
+            No se pudo revisar qué días son festivos. Puede haber alguno entre las opciones.
+          </p>
         </section>
 
         <dialog class="dialog" id="share-dialog" aria-labelledby="share-dialog-title">

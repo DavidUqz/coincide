@@ -77,9 +77,16 @@
     font-weight: 700;
   }
 
-  .cal-shift {
+  .cal-shift,
+  .cal-holiday {
     flex-basis: 100%;
     text-align: center;
+  }
+
+  .cal-holiday {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-wrap: balance;
   }
 
   .cal-time {
@@ -119,6 +126,15 @@
 
   .cal-head + .cal-row .cal-cell {
     border-top-color: transparent;
+  }
+
+  /* Pencil lines over the days off. They stay visible over any color of the cell. */
+  .cal-cell.is-holiday {
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0 7px,
+      color-mix(in srgb, currentcolor 22%, transparent) 7px 8px
+    );
   }
 
   /* On touch screens the last cell would keep the color after lifting the finger. */
@@ -218,6 +234,11 @@
     .cal[aria-readonly] :is(.cal-weekday, .cal-number, .cal-month) {
       flex-basis: 100%;
       text-align: center;
+    }
+
+    /* There is no room for the name. The lines of the day and the list of results say it. */
+    .cal[aria-readonly] .cal-holiday {
+      display: none;
     }
 
     .cal-scroller {

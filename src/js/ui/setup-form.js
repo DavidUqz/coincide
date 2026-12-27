@@ -1,5 +1,5 @@
 import { MAX_DAYS } from '../core/time.js';
-import { formatCount, formatDuration } from './format.js';
+import { formatCount, formatDuration, formatIsoDate } from './format.js';
 import { setupMessage } from './messages.js';
 import { DURATIONS, FIELD_ORDER, validateSetup } from './setup-model.js';
 
@@ -18,7 +18,7 @@ export function mountSetupForm(form, { onCreate, today }) {
   fillSelect(form.elements.endHour, range(1, 24), formatHour);
   fillSelect(form.elements.minDuration, DURATIONS, (minutes) => formatDuration(minutes / 30));
 
-  const todayText = toDateInputValue(today());
+  const todayText = formatIsoDate(today());
   form.elements.startDate.min = todayText;
   form.elements.startDate.value = todayText;
   for (const [name, value] of Object.entries(DEFAULTS)) form.elements[name].value = value;
@@ -81,13 +81,6 @@ function range(first, last) {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 }
 
-const twoDigits = (number) => String(number).padStart(2, '0');
-
 function formatHour(hour) {
-  return hour === 24 ? '24:00 (medianoche)' : `${twoDigits(hour)}:00`;
-}
-
-/** toISOString() would give the date in UTC: from 18:00 on, tomorrow for most of Mexico. */
-function toDateInputValue(date) {
-  return [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
+  return hour === 24 ? '24:00 (medianoche)' : `${String(hour).padStart(2, '0')}:00`;
 }

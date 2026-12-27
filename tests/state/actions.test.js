@@ -111,6 +111,8 @@ describe('actions', () => {
 
   it('do not record what the calendar shows or how the finger behaves', () => {
     actions.setPaintMode(true);
+    actions.setHolidays(['Navidad']);
+    actions.setSkipHolidays(false);
     actions.showGroup();
     actions.showBlock({ start: 0, end: 2 });
     const { paintMode, view, shownBlock, canUndo } = store.getState();
