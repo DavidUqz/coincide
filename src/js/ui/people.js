@@ -24,11 +24,14 @@ export function mountPeople(section, { store, actions }) {
 
   store.subscribe((state, previous) => {
     const { participants, selfId, view, activeId } = state;
+    const hadFocus = list.contains(document.activeElement);
     if (participants !== previous.participants || selfId !== previous.selfId) {
       update(participants, selfId);
     }
     const current = view === 'group' ? everybody : chips.get(activeId)?.radio;
     if (current) current.checked = true;
+    // Undoing can remove or move the person that has the focus, and both things lose it.
+    if (hadFocus && !list.contains(document.activeElement)) current?.focus();
   });
 
   /** Reuses the elements of whoever was already there: replacing them would lose the focus. */

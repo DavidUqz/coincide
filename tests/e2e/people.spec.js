@@ -97,6 +97,27 @@ test('renames and removes somebody, and both can be undone', async ({ page }) =>
   await expect(chip(page, 'Beto 0.5 h')).toBeChecked();
 });
 
+test('undoing with the keyboard never loses the focus', async ({ page }) => {
+  await createMeeting(page);
+  await addPerson(page, 'Beto');
+  await expect(chip(page, 'Beto')).toBeFocused();
+
+  // With another name he has another place, before Ana.
+  await page.getByRole('button', { name: 'Editar a Beto' }).click();
+  await page.getByRole('dialog').getByLabel('Nombre').fill('Alba');
+  await page.keyboard.press('Enter');
+  await expect(chip(page, 'Alba')).toBeFocused();
+  await page.keyboard.press('Control+z');
+  await expect(chip(page, 'Beto')).toBeFocused();
+  await page.keyboard.press('Control+y');
+  await expect(chip(page, 'Alba')).toBeFocused();
+
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z'); // now he was never there
+  await expect(chip(page, 'Beto')).toHaveCount(0);
+  await expect(chip(page, 'Ana')).toBeFocused();
+});
+
 test('asks for a name, and only warns when it is repeated', async ({ page }) => {
   await createMeeting(page);
   await page.getByRole('button', { name: 'Agregar a alguien' }).click();
