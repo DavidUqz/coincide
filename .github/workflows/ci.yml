@@ -27,3 +27,5 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      # Only checks that the benchmark still runs. Shared runners are too noisy to compare times.
+      - run: npm run bench:quick
