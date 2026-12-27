@@ -195,7 +195,7 @@
     transition: background-color var(--quick);
   }
 
-  .button:hover {
+  .button:not([aria-disabled='true']):hover {
     background-color: var(--heat-1);
   }
 
@@ -205,11 +205,25 @@
     color: var(--on-pen);
   }
 
-  .button-primary:hover {
+  .button-primary:not([aria-disabled='true']):hover {
     background-color: var(--pen-strong);
   }
 
-  .button:disabled {
+  .button-icon {
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .button-icon svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .button[aria-disabled='true'] {
     border-color: var(--line-strong);
     background-color: transparent;
     color: var(--ink-soft);

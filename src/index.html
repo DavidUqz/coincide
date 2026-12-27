@@ -203,13 +203,55 @@
         <section id="availability" aria-labelledby="availability-title">
           <div class="toolbar">
             <h2 id="availability-title">Marca cuándo puedes</h2>
-            <div class="button-group" id="day-nav" hidden>
-              <button class="button" id="previous-day" type="button" aria-controls="cal-scroller">
-                Día anterior
+            <div class="button-group">
+              <button
+                class="button button-icon"
+                id="undo"
+                type="button"
+                title="Deshacer (Ctrl+Z)"
+                aria-label="Deshacer"
+                aria-keyshortcuts="Control+Z"
+                aria-disabled="true"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+                </svg>
               </button>
-              <button class="button" id="next-day" type="button" aria-controls="cal-scroller">
-                Día siguiente
+              <button
+                class="button button-icon"
+                id="redo"
+                type="button"
+                title="Rehacer (Ctrl+Y)"
+                aria-label="Rehacer"
+                aria-keyshortcuts="Control+Y Control+Shift+Z"
+                aria-disabled="true"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
+                </svg>
               </button>
+              <div class="button-group" id="day-nav" hidden>
+                <button
+                  class="button button-icon"
+                  id="previous-day"
+                  type="button"
+                  title="Día anterior"
+                  aria-label="Día anterior"
+                  aria-controls="cal-scroller"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+                </button>
+                <button
+                  class="button button-icon"
+                  id="next-day"
+                  type="button"
+                  title="Día siguiente"
+                  aria-label="Día siguiente"
+                  aria-controls="cal-scroller"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -223,6 +265,9 @@
         </section>
       </div>
     </main>
+
+    <!-- Short announcements for screen readers -->
+    <p class="visually-hidden" id="status" role="status"></p>
 
     <footer class="site-footer">
       <p>Tus horarios viajan dentro del enlace, no se guardan en ningún servidor.</p>
