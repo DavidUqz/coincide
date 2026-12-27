@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -73,6 +74,130 @@
             </text>
           </svg>
         </section>
+
+        <section class="sheet" id="setup" aria-labelledby="setup-title">
+          <h2 id="setup-title">Organiza una reunión</h2>
+          <noscript><p class="notice">Coincide necesita JavaScript para funcionar.</p></noscript>
+
+          <!-- novalidate: the app shows all the errors together, in the same way in every browser. -->
+          <form class="setup-form" id="setup-form" novalidate>
+            <div
+              class="error-summary"
+              id="setup-errors"
+              role="group"
+              aria-labelledby="setup-errors-title"
+              tabindex="-1"
+              hidden
+            >
+              <h3 id="setup-errors-title">Falta corregir esto</h3>
+              <ul></ul>
+            </div>
+
+            <div class="field" data-field="ownerName">
+              <label for="ownerName">Tu nombre</label>
+              <p class="field-error" id="ownerName-error" hidden></p>
+              <input
+                id="ownerName"
+                name="ownerName"
+                type="text"
+                required
+                maxlength="40"
+                autocomplete="given-name"
+                aria-describedby="ownerName-error"
+              />
+            </div>
+
+            <div class="field" data-field="title">
+              <label for="title">Título de la reunión</label>
+              <p class="field-hint" id="title-hint">Por ejemplo: Revisión del proyecto final</p>
+              <p class="field-error" id="title-error" hidden></p>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                required
+                maxlength="80"
+                autocomplete="off"
+                aria-describedby="title-hint title-error"
+              />
+            </div>
+
+            <fieldset>
+              <legend>¿Entre qué días y horas buscan?</legend>
+              <div class="field-row">
+                <div class="field" data-field="startDate">
+                  <label for="startDate">Primer día</label>
+                  <p class="field-error" id="startDate-error" hidden></p>
+                  <input
+                    id="startDate"
+                    name="startDate"
+                    type="date"
+                    required
+                    aria-describedby="startDate-error"
+                  />
+                </div>
+                <div class="field" data-field="days">
+                  <label for="days">Cuántos días</label>
+                  <p class="field-error" id="days-error" hidden></p>
+                  <select id="days" name="days" aria-describedby="days-error"></select>
+                </div>
+                <div class="field" data-field="startHour">
+                  <label for="startHour">Desde las</label>
+                  <p class="field-error" id="startHour-error" hidden></p>
+                  <select
+                    id="startHour"
+                    name="startHour"
+                    aria-describedby="startHour-error"
+                  ></select>
+                </div>
+                <div class="field" data-field="endHour">
+                  <label for="endHour">Hasta las</label>
+                  <p class="field-error" id="endHour-error" hidden></p>
+                  <select id="endHour" name="endHour" aria-describedby="endHour-error"></select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>¿Qué necesita la reunión?</legend>
+              <div class="field-row">
+                <div class="field" data-field="minDuration">
+                  <label for="minDuration">Dura al menos</label>
+                  <p class="field-error" id="minDuration-error" hidden></p>
+                  <select
+                    id="minDuration"
+                    name="minDuration"
+                    aria-describedby="minDuration-error"
+                  ></select>
+                </div>
+                <div class="field" data-field="minAttendees">
+                  <label for="minAttendees">Cuántas personas, como mínimo</label>
+                  <p class="field-error" id="minAttendees-error" hidden></p>
+                  <!-- Not type="number": the mouse wheel changes its value by accident. -->
+                  <input
+                    id="minAttendees"
+                    name="minAttendees"
+                    type="text"
+                    inputmode="numeric"
+                    required
+                    maxlength="3"
+                    autocomplete="off"
+                    aria-describedby="minAttendees-error"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <button class="button button-primary" type="submit">Crear reunión</button>
+          </form>
+        </section>
+      </div>
+
+      <div class="event" id="event-view" hidden>
+        <header class="event-header">
+          <h1 id="event-title" tabindex="-1"></h1>
+          <p id="event-summary"></p>
+        </header>
       </div>
     </main>
 
