@@ -1,0 +1,87 @@
+@layer components {
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 1.75rem;
+  }
+
+  .mark-one {
+    fill: var(--marker);
+  }
+
+  .mark-two {
+    fill: var(--heat-3);
+  }
+
+  .mark-both {
+    fill: var(--on-marker);
+  }
+
+  .intro {
+    display: grid;
+    align-content: start;
+    gap: var(--space-6);
+  }
+
+  .intro h1 {
+    max-width: 14ch;
+    font-size: var(--text-hero);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  .lead {
+    max-width: 34rem;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+  }
+
+  /* The idea of the app in one picture: three highlighters and the moment they share. */
+  .overlap {
+    width: 100%;
+    max-width: 34rem;
+    overflow: visible;
+    font-size: 13px;
+  }
+
+  .overlap-hours {
+    fill: var(--ink-soft);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .overlap-grid {
+    stroke: var(--line-strong);
+    stroke-width: 0.75;
+  }
+
+  .overlap-people {
+    fill: var(--ink);
+  }
+
+  .overlap-strokes {
+    fill: var(--marker);
+  }
+
+  .overlap-band {
+    fill: none;
+    stroke: var(--pen);
+    stroke-width: 2.5;
+  }
+
+  .overlap-result {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
