@@ -10,7 +10,7 @@ Find the hour when everybody can meet. There are no accounts and no server: the 
 
 ## Highlights
 
-- **Search with prefix sums**, in O(people × slots) whatever the length of the meeting. A brute-force version checks it with thousands of random cases, and the [benchmark](docs/benchmarks.md) says when it is worth it and when it is not.
+- **Search with prefix sums**, in O(people × slots) whatever the length of the meeting. A brute-force version checks it in 5,000 random scenarios on every run, and the [benchmark](docs/benchmarks.md) says when it is worth it and when it is not.
 - **A whole meeting in a link.** A typical week with 20 people takes 1,152 characters, 2.7 times less than in JSON. The reader treats every link as hostile: fuzzing checks that it either rejects the data or can write back exactly the same.
 - **Copies that merge without a server.** Each person edits on their own, and the links can come back in any order. The merge is commutative, associative and idempotent, and tests check the three properties.
 - **Mouse, finger and keyboard** drive the same state machine, so a drag means the same with all of them and is one step to undo.
