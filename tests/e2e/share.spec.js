@@ -23,7 +23,7 @@ function linkTo({ key = '0000000a', title = 'Junta', people = [{}] } = {}) {
       slots: Uint8Array.from({ length: 8 }, (_, slot) => Number(free.includes(slot))),
     }),
   );
-  return `/${toFragment({ key, event, participants })}`;
+  return `./${toFragment({ key, event, participants })}`;
 }
 
 test('keeps the meeting in the address, which survives a reload', async ({ page }) => {

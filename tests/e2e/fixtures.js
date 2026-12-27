@@ -72,7 +72,7 @@ export async function createMeeting(page, fields = {}) {
     startDate: '2026-11-16',
     ...fields,
   };
-  await page.goto('/');
+  await page.goto('./');
   await page.getByLabel('Tu nombre').fill(ownerName);
   await page.getByLabel('Título de la reunión').fill(title);
   await page.getByLabel('Primer día').fill(startDate);
