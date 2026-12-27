@@ -6,8 +6,8 @@ import { randomScenario } from '../helpers/generators.js';
 import { patternFromSlots } from '../helpers/patterns.js';
 import { mulberry32 } from '../helpers/random.js';
 
-// More cases locally: DIFF_CASES=20000 npm test
-const CASES = Number(process.env.DIFF_CASES ?? 300);
+// More cases locally: DIFF_CASES=100000 npm test
+const CASES = Number(process.env.DIFF_CASES ?? 5000);
 
 /** Everything needed to turn a failing seed into a test of best-blocks.spec.test.js. */
 function describeScenario({ event, participants, limit }) {
