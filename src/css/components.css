@@ -483,22 +483,31 @@
     text-transform: uppercase;
   }
 
-  .result-hours {
+  /* Buttons that look like links, for actions that do not have to stand out */
+  .result-hours,
+  .link-button {
     min-height: 2rem;
     padding: 0;
     border: 0;
     background: none;
     color: var(--pen);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
     cursor: pointer;
   }
 
-  .result-hours:hover {
+  .link-button {
+    font-size: var(--text-sm);
+  }
+
+  .result-hours {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(.result-hours, .link-button):hover {
     color: var(--pen-strong);
     text-decoration-thickness: 2px;
   }

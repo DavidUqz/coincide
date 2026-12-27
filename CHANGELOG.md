@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Save any of the options as an `.ics` file, which calendar apps can import.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
