@@ -11,7 +11,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Save any of the options as an `.ics` file, which calendar apps can import.
 - Title, description and image for the chats where the link is shared.
 - Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
-- The browser tests also run in Firefox and in WebKit.
+- The browser tests also run in Firefox and in WebKit. One of them uses the app at random, and compares the page with its link after each step.
 
 ### Changed
 
