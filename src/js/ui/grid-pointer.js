@@ -1,5 +1,6 @@
 const EDGE = 40; // px from the visible edge of the calendar where it starts to scroll by itself
 const SCROLL_STEP = 10; // px per frame
+const SLOP = 8; // px that a hand can move during a click
 
 /**
  * Marks with the mouse, the finger or a pen: the same events for the three of them.
@@ -14,6 +15,7 @@ const SCROLL_STEP = 10; // px per frame
 export function mountGridPointer(calendar, { gesture, cellAt, isPainting }) {
   const scroller = calendar.closest('.cal-scroller');
   let lastPoint = null;
+  let pressedAt = null; // height where the gesture started, until the pointer leaves the edges
 
   /** While a pointer is captured, event.target is not the element under it. */
   const cellUnder = ({ x, y }) => cellAt(document.elementFromPoint(x, y));
@@ -21,15 +23,18 @@ export function mountGridPointer(calendar, { gesture, cellAt, isPainting }) {
   calendar.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const { pointerId } = event;
-    const cell = cellAt(event.target);
+    // Starting the gesture paints, and that can remove the text where the pointer is.
+    const element = event.target.closest('.cal-cell');
+    const cell = cellAt(element);
     const paints = event.pointerType !== 'touch' || isPainting();
     if (cell === null || !gesture.start({ pointerId, cell, paints }) || !paints) return;
 
     // Keep receiving events outside the calendar. The cell, and not the calendar, captures the
     // pointer because the browser gives the focus to whoever captures it: that way it is possible
     // to continue from there with the keyboard.
-    event.target.closest('.cal-cell').setPointerCapture(pointerId);
+    element.setPointerCapture(pointerId);
     lastPoint = event;
+    pressedAt = event.y;
     requestAnimationFrame(scrollNearEdges);
   });
 
@@ -47,19 +52,24 @@ export function mountGridPointer(calendar, { gesture, cellAt, isPainting }) {
     calendar.addEventListener(type, ({ pointerId }) => gesture.cancel(pointerId));
   }
 
+  // A click on the last visible hour is near the edge too, and it is only a click. After pressing
+  // there, the calendar waits until the pointer moves towards the edge.
   function scrollNearEdges() {
     if (!gesture.isActive()) return;
     const box = scroller.getBoundingClientRect();
     const top = Math.max(box.top, 0) + EDGE;
     const bottom = Math.min(box.bottom, window.innerHeight) - EDGE;
     const direction = lastPoint.y > bottom ? 1 : lastPoint.y < top ? -1 : 0;
-    if (direction !== 0) {
-      const { scrollTop } = scroller;
-      scroller.scrollBy(0, direction * SCROLL_STEP);
-      // At the end of the calendar, part of it may still be outside the window.
-      if (scroller.scrollTop === scrollTop) window.scrollBy(0, direction * SCROLL_STEP);
-      gesture.move(lastPoint.pointerId, cellUnder(lastPoint));
-    }
+    if (direction === 0) pressedAt = null;
+    else if (pressedAt === null || (lastPoint.y - pressedAt) * direction > SLOP) scroll(direction);
     requestAnimationFrame(scrollNearEdges);
+  }
+
+  function scroll(direction) {
+    const { scrollTop } = scroller;
+    scroller.scrollBy(0, direction * SCROLL_STEP);
+    // At the end of the calendar, part of it may still be outside the window.
+    if (scroller.scrollTop === scrollTop) window.scrollBy(0, direction * SCROLL_STEP);
+    gesture.move(lastPoint.pointerId, cellUnder(lastPoint));
   }
 }

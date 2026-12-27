@@ -361,10 +361,14 @@
   }
 
   .chip-hours {
+    /* Room for "12.5 h": if the chip grew while somebody marks, it could go to another line and
+       move the calendar under the pointer. */
+    min-inline-size: 5ch;
     color: var(--ink-soft);
     font-size: var(--text-sm);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
+    text-align: end;
     white-space: nowrap;
   }
 

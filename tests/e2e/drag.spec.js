@@ -50,6 +50,19 @@ test.describe('with a mouse', () => {
     await expect(selected(page)).toHaveCount(4);
   });
 
+  test('can start over the text of a block and end outside the calendar', async ({ page }) => {
+    await createMeeting(page);
+    await cell(page, 2).click();
+    const text = await page.getByText('09:00 a 09:30', { exact: true }).boundingBox();
+    const start = { x: text.x + text.width / 2, y: text.y + text.height / 2 };
+    await drag(page, start, { x: start.x, y: 5 });
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(0);
+
+    await cell(page, 5).click(); // the previous drag has really ended
+    await expect(selected(page)).toHaveCount(1);
+  });
+
   test('goes back to how it was with Escape', async ({ page }) => {
     await createMeeting(page);
     await drag(page, await centerOf(page, 2), await centerOf(page, 8));
@@ -70,6 +83,21 @@ test.describe('with a mouse', () => {
     await expect(cell(page, 47)).toHaveAttribute('aria-selected', 'true', { timeout: 10_000 });
     await page.mouse.up();
     await expect(cell(page, 10)).toHaveText('05:00 a 00:00');
+  });
+
+  test('a slow click next to the edge is still a click', async ({ page }) => {
+    await createMeeting(page, { startHour: '0', endHour: '24' });
+    const { x } = await centerOf(page, 10);
+    const y = page.viewportSize().height - 30;
+    await page.mouse.click(x, y, { delay: 300 });
+    await expect(selected(page)).toHaveCount(1);
+    await page.mouse.click(x, y); // it has not moved, so this clears the same slot
+    await expect(selected(page)).toHaveCount(0);
+
+    // Moving towards the edge is asking for the hours beyond it.
+    await drag(page, { x, y }, { x, y: y + 20 });
+    await expect(cell(page, 47)).toHaveAttribute('aria-selected', 'true', { timeout: 10_000 });
+    await page.mouse.up();
   });
 });
 
