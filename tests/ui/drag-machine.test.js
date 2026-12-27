@@ -18,8 +18,8 @@ function run(...inputs) {
   return { state, effects };
 }
 
-const mouseDown = (cell, cellValue = 0) => ({ type: 'down', cell, cellValue, paints: true });
-const fingerDown = (cell, cellValue = 0) => ({ type: 'down', cell, cellValue, paints: false });
+const mouseDown = (cell, value = 1) => ({ type: 'down', cell, value, paints: true });
+const fingerDown = (cell, value = 1) => ({ type: 'down', cell, value, paints: false });
 const move = (cell) => ({ type: 'move', cell });
 const up = { type: 'up' };
 const cancel = { type: 'cancel' };
@@ -32,8 +32,8 @@ describe('dragging with a mouse', () => {
     assert.deepEqual(effects, [preview(A, A), preview(A, B), preview(A, C), { type: 'commit' }]);
   });
 
-  it('clears when it starts over a marked cell', () => {
-    assert.deepEqual(run(mouseDown(A, 1), move(B)).effects, [preview(A, A, 0), preview(A, B, 0)]);
+  it('writes the same value until the end', () => {
+    assert.deepEqual(run(mouseDown(A, 0), move(B)).effects, [preview(A, A, 0), preview(A, B, 0)]);
   });
 
   it('does nothing while the pointer stays in the same cell or leaves the calendar', () => {

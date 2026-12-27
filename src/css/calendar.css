@@ -8,6 +8,8 @@
     overflow: auto;
     /* Reaching the end of the calendar does not start moving the page. */
     overscroll-behavior: contain;
+    /* The focused cell never ends up behind the days or the hours, which stay in place. */
+    scroll-padding: 4rem 0 0 3.75rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
     background-color: var(--surface);
@@ -120,6 +122,13 @@
     }
   }
 
+  /* Inside the cell, or the next one would cover it. Its color is the one of the text, which has
+     enough contrast over every background a cell can have. */
+  .cal-cell:focus-visible {
+    outline: 3px solid currentcolor;
+    outline-offset: -3px;
+  }
+
   /*
    * A stroke of highlighter. The dark edge and the written hours say the same as the color, for
    * people who cannot see the difference between yellow and white.
@@ -148,6 +157,15 @@
     border-bottom-right-radius: 0.375rem;
   }
 
+  /* aria-describedby reads it even while it is not displayed. */
+  .cal-frame:not(:has(.cal-cell:focus-visible)) + .keyboard-help {
+    display: none;
+  }
+
+  .keyboard-help {
+    margin-top: var(--space-3);
+  }
+
   /* On a narrow screen each day takes the whole width and stops in its place when swiping. */
   @container calendar (width < 40rem) {
     .cal {
@@ -156,7 +174,6 @@
 
     .cal-scroller {
       scroll-snap-type: x mandatory;
-      scroll-padding-inline-start: 3.75rem;
     }
 
     .cal-day {
