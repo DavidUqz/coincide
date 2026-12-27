@@ -8,12 +8,18 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Changed
 
+- The summary of a meeting no longer repeats the month, so it takes one line less on a phone.
 - The modules load with `modulepreload` and low priority. On a phone network, the app can be used 19% earlier (`docs/performance.md`).
 
 ### Added
 
 - Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
+- The browser tests also run in Firefox and in WebKit.
 - Save any of the options as an `.ics` file, which calendar apps can import.
+
+### Fixed
+
+- A title with a very long word no longer makes the page wider than the screen.
 
 ## [0.4.0] - 2026-12-27
 

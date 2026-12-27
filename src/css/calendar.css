@@ -25,6 +25,7 @@
     min-width: calc(var(--time-col) + var(--days) * var(--day-min));
     font-variant-numeric: tabular-nums;
     user-select: none; /* dragging marks slots, it does not select text */
+    -webkit-tap-highlight-color: transparent; /* the mark itself is the answer to a tap */
   }
 
   /*

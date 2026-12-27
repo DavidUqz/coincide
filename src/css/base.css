@@ -76,6 +76,16 @@
     font-size: var(--text-lg);
   }
 
+  /* Titles and names are written by people. A very long word is cut instead of making the page
+     wider. */
+  h1,
+  h2,
+  p,
+  li,
+  button {
+    overflow-wrap: anywhere;
+  }
+
   p {
     text-wrap: pretty;
   }

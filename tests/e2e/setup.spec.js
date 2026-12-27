@@ -5,7 +5,7 @@ test('creates a meeting and moves the focus to its title', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Proyecto final' })).toBeFocused();
   await expect(page.locator('#event-summary')).toHaveText(
-    'Del lunes 16 de noviembre al viernes 20 de noviembre, de 08:00 a 22:00. ' +
+    'Del lunes 16 al viernes 20 de noviembre, de 08:00 a 22:00. ' +
       'Buscan al menos 1 h con 3 personas o más.',
   );
   await expect(page.locator('#setup-form')).toBeHidden();

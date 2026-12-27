@@ -15,6 +15,7 @@
     "test:watch": "node --test --watch",
     "test:coverage": "node --test --experimental-test-coverage",
     "test:e2e": "playwright test",
+    "test:e2e:chrome": "playwright test --project=desktop --project=phone",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

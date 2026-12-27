@@ -93,6 +93,8 @@ describe('formats', () => {
       describeEvent(oneDay),
       'El lunes 16 de noviembre, de 09:00 a 22:00. Buscan al menos 1\u00a0h con 3 personas o más.',
     );
-    assert.match(describeEvent(twoDays), /^Del lunes 16 de noviembre al martes 17 de noviembre, /);
+    assert.match(describeEvent(twoDays), /^Del lunes 16 al martes 17 de noviembre, /);
+    const twoMonths = createEvent({ ...base, dayStarts: [MONDAY_9AM, MONDAY_9AM + 15 * DAY] });
+    assert.match(describeEvent(twoMonths), /^Del lunes 16 de noviembre al martes 1 de diciembre, /);
   });
 });
