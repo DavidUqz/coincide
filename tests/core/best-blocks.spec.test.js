@@ -1,11 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { findBestBlocksBruteForce } from '../../src/js/core/bruteforce.js';
+import { findBestBlocks as findBestBlocksPrefixSums } from '../../src/js/core/scheduler.js';
 import { createEvent } from '../../src/js/core/time.js';
 import { slotsFromPattern } from '../helpers/patterns.js';
 
 // One specification for every implementation.
-const IMPLEMENTATIONS = [['brute force', findBestBlocksBruteForce]];
+const IMPLEMENTATIONS = [
+  ['brute force', findBestBlocksBruteForce],
+  ['prefix sums', findBestBlocksPrefixSums],
+];
 
 const DAY = 24 * 60 * 60 * 1000;
 const MON_8AM = Date.UTC(2026, 10, 9, 14, 0);
