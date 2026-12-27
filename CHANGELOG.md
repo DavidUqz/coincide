@@ -8,6 +8,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Meetings are kept in the device, up to 20. They appear in the first page and can be deleted from there.
+- The app asks who you are when you open the link of somebody else, remembers it, and shows your own hours first.
+- Several tabs with the same meeting stay equal.
+- Opening a link adds what it brings to what the device already has, instead of replacing it.
 - Public holidays of Mexico, marked in the calendar and left out of the options unless the person says otherwise. They are kept in the device for a week, and the app works the same without them.
 - Weekly check of the holiday API against the dates that the law gives.
 
