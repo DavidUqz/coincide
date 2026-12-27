@@ -4,8 +4,17 @@ import { createEvent } from '../../src/js/core/time.js';
 
 // The formatters read the time zone when the module loads, so it has to be set before.
 process.env.TZ = 'America/Mexico_City';
-const { describeEvent, formatCount, formatDayParts, formatDuration, formatLongDay, formatTime } =
-  await import('../../src/js/ui/format.js');
+const {
+  describeEvent,
+  formatCount,
+  formatDayParts,
+  formatDuration,
+  formatHours,
+  formatLongDay,
+  formatNames,
+  formatSlotRange,
+  formatTime,
+} = await import('../../src/js/ui/format.js');
 
 const MONDAY_9AM = Date.UTC(2026, 10, 16, 15, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,6 +42,35 @@ describe('formats', () => {
       '1 h 30 min',
       '24 h',
     ]);
+  });
+
+  it('writes short amounts of hours', () => {
+    assert.deepEqual([0, 1, 2, 25].map(formatHours), [
+      '0\u00a0h',
+      '0.5\u00a0h',
+      '1\u00a0h',
+      '12.5\u00a0h',
+    ]);
+  });
+
+  it('writes the hours of a range, also when it ends with the day or the event', () => {
+    const event = createEvent({
+      title: 'Junta',
+      dayStarts: [MONDAY_9AM, MONDAY_9AM + DAY],
+      slotsPerDay: 30,
+      minSlots: 1,
+      minAttendees: 1,
+    });
+    assert.equal(formatSlotRange(event, 0, 3), '09:00 a 10:30');
+    assert.equal(formatSlotRange(event, 28, 30), '23:00 a 00:00');
+    assert.equal(formatSlotRange(event, 58, 60), '23:00 a 00:00');
+  });
+
+  it('writes lists of names, and shortens the long ones', () => {
+    assert.equal(formatNames(['Ana']), 'Ana');
+    assert.equal(formatNames(['Ana', 'Beto']), 'Ana y Beto');
+    assert.equal(formatNames(['Ana', 'Beto', 'Cami']), 'Ana, Beto y Cami');
+    assert.equal(formatNames(['Ana', 'Beto', 'Cami', 'Dani']), 'Ana, Beto y 2 más');
   });
 
   it('chooses singular or plural', () => {

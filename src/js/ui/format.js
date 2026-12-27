@@ -5,7 +5,7 @@
  * and the time zone, so creating one per cell of the calendar would be hundreds of times slower.
  */
 
-import { SLOT_MINUTES, SLOT_MS, slotToInstant } from '../core/time.js';
+import { SLOT_MINUTES, rangeToInstants } from '../core/time.js';
 
 const LOCALE = 'es-MX';
 const time = new Intl.DateTimeFormat(LOCALE, {
@@ -19,6 +19,8 @@ const shortDay = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'short',
 });
+const number = new Intl.NumberFormat(LOCALE);
+const list = new Intl.ListFormat(LOCALE);
 
 /** '09:00' */
 export const formatTime = (instant) => time.format(instant);
@@ -44,6 +46,22 @@ export function formatDuration(slots) {
   return parts.join(' ');
 }
 
+/** 0 → '0 h', 3 → '1.5 h'. Shorter than formatDuration, for places with little room. */
+export const formatHours = (slots) => `${number.format((slots * SLOT_MINUTES) / 60)}\u00a0h`;
+
+/** '10:30 a 12:00' */
+export function formatSlotRange(event, start, end) {
+  const { startsAt, endsAt } = rangeToInstants(event, start, end);
+  return `${formatTime(startsAt)} a ${formatTime(endsAt)}`;
+}
+
+/** 'Ana', 'Ana y Beto', 'Ana, Beto y Cami', 'Ana, Beto y 3 más' */
+export function formatNames(names, max = 3) {
+  if (names.length <= max) return list.format(names);
+  const shown = names.slice(0, max - 1);
+  return list.format([...shown, `${names.length - shown.length} más`]);
+}
+
 /** '1 persona', '3 personas' */
 export function formatCount(count, singular, plural) {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -55,8 +73,7 @@ export function describeEvent(event) {
   const firstDay = formatLongDay(dayStarts[0]);
   const lastDay = formatLongDay(dayStarts.at(-1));
   const days = dayStarts.length === 1 ? `El ${firstDay}` : `Del ${firstDay} al ${lastDay}`;
-  const start = formatTime(dayStarts[0]);
-  const end = formatTime(slotToInstant(event, slotsPerDay - 1) + SLOT_MS);
+  const hours = formatSlotRange(event, 0, slotsPerDay);
   const people = formatCount(minAttendees, 'persona', 'personas');
-  return `${days}, de ${start} a ${end}. Buscan al menos ${formatDuration(minSlots)} con ${people} o más.`;
+  return `${days}, de ${hours}. Buscan al menos ${formatDuration(minSlots)} con ${people} o más.`;
 }
