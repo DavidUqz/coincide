@@ -10,4 +10,5 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 - Event time model: 30-minute slots over 1–14 days, with an explicit UTC start for each day.
 - Availability of each participant, with range and rectangle selection.
-- Brute-force search of the best meeting blocks, used as a reference for tests and benchmarks.
+- Search of the best meeting blocks with prefix sums, in O(P·S) whatever the length of the meeting.
+- Brute-force version of the same search, used as a reference for tests and benchmarks.
