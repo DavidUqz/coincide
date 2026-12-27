@@ -17,7 +17,7 @@
  *   u32       start of the first day, in minutes since 1970 (UTC)
  *   u16 × …   minutes from the start of each day to the next one (days − 1 values)
  *   text      title
- *   u8        number of people, and for each one, sorted by id:
+ *   u8        number of people (1 to 30), and for each one, sorted by id:
  *     u32       id
  *     u32       last change, in seconds since 1970 (UTC)
  *     text      name
@@ -35,9 +35,10 @@ import { packBits, unpackBits } from './bits.js';
 import { createByteReader, createByteWriter } from './bytes.js';
 import { DecodeError } from './errors.js';
 import { checkName } from './names.js';
-import { assertParticipants } from './participants.js';
+import { MAX_PARTICIPANTS, assertParticipants } from './participants.js';
 import { cleanText } from './text.js';
 import { MINUTE_MS, checkEventInput, createEvent, totalSlots } from './time.js';
+import { assertIntegerInRange } from './validate.js';
 
 const PREFIX = 'm=';
 const VERSION = 'v1';
@@ -75,6 +76,18 @@ export function fromFragment(fragment) {
 }
 
 /**
+ * The fragment of a link that is inside a longer text, such as a whole message that was pasted.
+ *
+ * @param {string} text
+ * @returns {string} ready for fromFragment, or '' if there is no link of a meeting
+ */
+export function findFragment(text) {
+  const [candidate = ''] = /#m=\S*/.exec(text) ?? [];
+  const [complete = candidate] = /^#m=[^.]*\.v\d+/.exec(candidate) ?? [];
+  return complete;
+}
+
+/**
  * O(P·S)
  *
  * @param {MeetingDocument} document
@@ -83,6 +96,7 @@ export function fromFragment(fragment) {
  */
 export function encodeDocument({ key, event, participants }) {
   assertParticipants(event, participants);
+  assertIntegerInRange('number of participants', participants.length, 1, MAX_PARTICIPANTS);
   const { title, dayStarts, slotsPerDay, minSlots, minAttendees } = event;
   const writer = createByteWriter();
 
@@ -124,10 +138,11 @@ export function decodeDocument(bytes) {
 
   const participants = [];
   const count = reader.readU8();
+  if (count < 1 || count > MAX_PARTICIPANTS) throw new DecodeError('invalid-people', `${count}`);
   let previousId = -1;
   for (let i = 0; i < count; i++) {
     const id = reader.readU32();
-    if (id <= previousId) throw new DecodeError('invalid-order', 'ids must be in ascending order');
+    if (id <= previousId) throw new DecodeError('invalid-people', 'repeated or out of order');
     previousId = id;
     participants.push(readParticipant(reader, id, totalSlots(event)));
   }

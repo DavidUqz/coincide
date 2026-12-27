@@ -174,9 +174,20 @@
   }
 
   .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
     padding: var(--space-3) var(--space-4);
-    border-left: 4px solid var(--red);
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--pen);
+    border-radius: var(--radius);
     background-color: var(--surface);
+  }
+
+  #notices > .notice {
+    margin-block-start: var(--space-4);
   }
 
   .button {
@@ -352,12 +363,37 @@
     gap: var(--space-6);
   }
 
-  .field-warning {
-    font-size: var(--text-sm);
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
   }
 
-  .field-warning:empty {
-    display: none;
+  .dialog-form > .button {
+    justify-self: start;
+  }
+
+  .dialog-form h3 {
+    font-size: var(--text-base);
+  }
+
+  .dialog-section {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line-strong);
+    gap: var(--space-4);
+  }
+
+  /* These two are never hidden while they are empty: screen readers would not notice their first
+     message. */
+  .dialog-status {
+    min-height: 1lh;
+    font-weight: 600;
+  }
+
+  .field-warning {
+    font-size: var(--text-sm);
   }
 
   .results .hint {
@@ -463,6 +499,18 @@
     .for-mouse {
       display: none;
     }
+  }
+
+  .event-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+  }
+
+  .event-header > div {
+    flex: 1 1 20rem;
   }
 
   .event-header h1 {

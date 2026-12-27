@@ -6,7 +6,7 @@
 export class DecodeError extends Error {
   /**
    * @param {'incomplete' | 'unsupported-version' | 'invalid-base64' | 'truncated'
-   *   | 'trailing-bytes' | 'invalid-text' | 'invalid-event' | 'invalid-name' | 'invalid-order'
+   *   | 'trailing-bytes' | 'invalid-text' | 'invalid-event' | 'invalid-people' | 'invalid-name'
    *   | 'invalid-bits'} code
    * @param {string} [detail] for whoever is debugging
    */

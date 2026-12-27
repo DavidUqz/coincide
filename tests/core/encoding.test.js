@@ -5,7 +5,9 @@ import { decodeBase64Url, encodeBase64Url } from '../../src/js/core/base64url.js
 import {
   decodeDocument,
   encodeDocument,
+  findFragment,
   fromFragment,
+  numberToId,
   toFragment,
 } from '../../src/js/core/encoding.js';
 import { DecodeError } from '../../src/js/core/errors.js';
@@ -80,7 +82,11 @@ describe('encodeDocument and decodeDocument', () => {
   it('refuse to write what would not fit', () => {
     const [ana, jose] = SAMPLE.participants;
     const withPeople = (...participants) => ({ ...SAMPLE, participants });
+    assert.throws(() => encodeDocument(withPeople()), RangeError);
     assert.throws(() => encodeDocument(withPeople(ana, ana)), RangeError);
+    const crowd = Array.from({ length: 31 }, (_, i) => ({ ...ana, id: numberToId(i) }));
+    assert.throws(() => encodeDocument(withPeople(...crowd)), RangeError);
+    assert.doesNotThrow(() => encodeDocument(withPeople(...crowd.slice(1))));
     assert.throws(() => encodeDocument(withPeople({ ...jose, id: 'jose' })), TypeError);
     assert.throws(() => encodeDocument(withPeople({ ...jose, updatedAt: 2 ** 32 })), RangeError);
     const dayStarts = [MONDAY_9AM, MONDAY_9AM + 46 * 24 * HOUR]; // more than 65,535 minutes
@@ -120,6 +126,32 @@ describe('fromFragment', () => {
   });
 });
 
+describe('findFragment', () => {
+  const fragment = toFragment(SAMPLE);
+  const link = `https://example.com/coincide/${fragment}`;
+
+  it('finds the link inside a message', () => {
+    const messages = [
+      link,
+      `  ${link}\n`,
+      `Marca tus horas: ${link}. ¡Gracias!`,
+      `(${link})`,
+      fragment,
+    ];
+    for (const message of messages) assert.equal(findFragment(message), fragment);
+  });
+
+  it('returns what there is of a link that is cut, so its problem can be explained', () => {
+    assert.equal(findFragment(link.slice(0, -5)), fragment.slice(0, -5));
+    assert.throws(() => fromFragment(findFragment(link.slice(0, -5))), decodeError('incomplete'));
+  });
+
+  it('returns an empty text if there is no link', () => {
+    assert.equal(findFragment('Hola, ¿a qué hora nos vemos? https://example.com/#main'), '');
+    assert.equal(fromFragment(findFragment('')), null);
+  });
+});
+
 describe('decodeDocument with wrong data', () => {
   const bytes = encodeDocument(SAMPLE);
   const titleAt = 14; // key, 4 settings, first day and one gap
@@ -147,8 +179,10 @@ describe('decodeDocument with wrong data', () => {
     ['a title with spaces at the ends', patched(titleAt + 1, 0x20), 'invalid-text'],
     ['a title with a line break', patched(titleAt + 2, 0x0a), 'invalid-text'],
     ['a title with a byte order mark', patched(titleAt + 1, 0xef, 0xbb, 0xbf), 'invalid-text'],
-    ['people out of order', patched(anaAt, 0xff, 0xff, 0xff, 0xff), 'invalid-order'],
-    ['the same person twice', patched(anaAt, 0xff, 0xff, 0xff, 0xf0), 'invalid-order'],
+    ['a meeting without people', patched(peopleAt, 0).slice(0, peopleAt + 1), 'invalid-people'],
+    ['too many people', patched(peopleAt, 31), 'invalid-people'],
+    ['people out of order', patched(anaAt, 0xff, 0xff, 0xff, 0xff), 'invalid-people'],
+    ['the same person twice', patched(anaAt, 0xff, 0xff, 0xff, 0xf0), 'invalid-people'],
     ['padding that is not zero', patched(anaAt + 8 + 4 + 1, 0x41), 'invalid-bits'],
   ];
   for (const [description, data, code] of invalid) {

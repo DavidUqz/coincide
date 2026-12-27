@@ -1,9 +1,14 @@
 import { createAvailability } from '../core/availability.js';
+import { canMerge, hasSameContent, mergeParticipants, nextUpdatedAt } from '../core/merge.js';
+import { comparePeople } from '../core/names.js';
+import { MAX_PARTICIPANTS } from '../core/participants.js';
 import { createEvent } from '../core/time.js';
+import { getDocument } from './selectors.js';
 
 export const INITIAL_STATE = Object.freeze({
+  key: null, // identifies the copies of the same meeting
   event: null,
-  participants: [],
+  participants: [], // sorted by name
   view: 'person', // 'person': the hours of activeId, to edit them. 'group': everybody together
   activeId: null,
   shownBlock: null, // the result framed in the calendar
@@ -19,13 +24,40 @@ export const INITIAL_STATE = Object.freeze({
  * What can be undone is the document: the participants. Choosing what the calendar shows or how
  * the finger behaves is not a change of the document, so it leaves no step.
  *
- * @param {{ store: object, history: object, newId: () => string }} dependencies
+ * Each version of a person has a date, so that the last one wins when copies are merged. Undoing
+ * is also a change: with its old date, the version that was undone would come back in the next
+ * merge.
+ *
+ * @param {{ store: object, history: object, newId: () => string, now: () => number }} dependencies
+ *   now returns seconds since 1970
  */
-export function createActions({ store, history, newId }) {
+export function createActions({ store, history, newId, now }) {
   let beforePreview = null; // participants when the change that is being previewed started
 
   const set = (changes) => store.setState((state) => ({ ...state, ...changes }));
   const historyFlags = () => ({ canUndo: history.canUndo, canRedo: history.canRedo });
+
+  /** A new version of somebody, written now. */
+  const revise = (person, changes = {}) => ({
+    ...person,
+    ...changes,
+    updatedAt: nextUpdatedAt(now(), person.updatedAt),
+  });
+
+  /** Replaces the whole document, so it also forgets the history of the previous one. */
+  function open({ key, event, participants }, changes) {
+    history.clear();
+    beforePreview = null;
+    const sorted = participants.toSorted(comparePeople);
+    store.setState(() => ({
+      ...INITIAL_STATE,
+      key,
+      event,
+      participants: sorted,
+      activeId: sorted[0].id,
+      ...changes,
+    }));
+  }
 
   /** Discards everything previewed. */
   function discardPreview() {
@@ -38,65 +70,127 @@ export function createActions({ store, history, newId }) {
   /** Turns everything previewed into a single step of the history. */
   function checkpoint() {
     if (beforePreview === null) return;
-    if (sameAvailability(beforePreview, store.getState().participants)) {
+    const { participants } = store.getState();
+    const before = beforePreview;
+    if (participants.every((person, i) => hasSameContent(person, before[i]))) {
       discardPreview(); // dragged and went back: there is nothing to undo
       return;
     }
-    history.record(beforePreview);
     beforePreview = null;
-    set(historyFlags());
+    history.record(before);
+    set({
+      participants: participants.map((person, i) =>
+        person === before[i] ? person : revise(person),
+      ),
+      ...historyFlags(),
+    });
   }
 
   /** Changes the participants and leaves one step in the history. */
-  function commit(participants, changes) {
+  function commit(change, changes) {
     checkpoint(); // if a change arrives in the middle of a preview, they are two steps
-    history.record(store.getState().participants);
-    set({ participants, shownBlock: null, ...changes, ...historyFlags() });
+    const { participants } = store.getState();
+    history.record(participants);
+    set({
+      participants: change(participants).toSorted(comparePeople),
+      shownBlock: null,
+      ...changes,
+      ...historyFlags(),
+    });
   }
 
   function travel(step) {
     discardPreview(); // undoing in the middle of a drag must not lose the steps before it
     const { participants, activeId } = store.getState();
-    const restored = step(participants);
-    if (restored === null) return false;
+    const snapshot = step(participants);
+    if (snapshot === null) return false;
+
+    const changed = [];
+    const restored = snapshot.map((person) => {
+      const current = participants.find(({ id }) => id === person.id);
+      if (current && hasSameContent(current, person)) return current;
+      changed.push(person.id);
+      return { ...person, updatedAt: nextUpdatedAt(now(), current?.updatedAt ?? person.updatedAt) };
+    });
 
     // Show whoever changed. Otherwise the change could happen in a calendar that nobody sees.
-    const changed = restored.filter((person) => !participants.includes(person));
-    const next =
-      changed.find(({ id }) => id === activeId) ??
-      changed[0] ??
-      restored.find(({ id }) => id === activeId) ??
-      restored[0];
-    set({ participants: restored, activeId: next.id, shownBlock: null, ...historyFlags() });
+    const isStillHere = restored.some(({ id }) => id === activeId);
+    const next = changed.length === 0 || changed.includes(activeId) ? activeId : changed[0];
+    set({
+      participants: restored,
+      activeId: next === activeId && !isStillHere ? restored[0].id : next,
+      shownBlock: null,
+      ...historyFlags(),
+    });
     return true;
   }
 
   return {
-    /** Starts a new document, so it also forgets the history of the previous one. */
-    startEvent(input, ownerName) {
+    startMeeting(input, ownerName) {
       const event = createEvent(input);
-      const owner = { id: newId(), name: ownerName, slots: createAvailability(event) };
-      history.clear();
-      beforePreview = null;
-      store.setState(() => ({
-        ...INITIAL_STATE,
-        event,
-        participants: [owner],
-        activeId: owner.id,
-      }));
+      const key = newId();
+      const owner = revise({ id: newId(), name: ownerName, slots: createAvailability(event) });
+      open({ key, event, participants: [owner] });
     },
 
-    /** Adds somebody and shows their calendar, still empty. */
+    /** Goes back to the form. */
+    closeMeeting() {
+      history.clear();
+      beforePreview = null;
+      store.setState(() => ({ ...INITIAL_STATE }));
+    },
+
+    /** Opens a meeting that arrived in a link. It starts with the view of the group. */
+    openMeeting(document) {
+      open(document, { view: 'group' });
+    },
+
+    /**
+     * Adds what another copy of the meeting has, in a single step that can be undone.
+     *
+     * @param {import('../core/encoding.js').MeetingDocument} document
+     * @returns {{ status: 'merged', added: string[], updated: string[] }
+     *   | { status: 'other-meeting' | 'too-many-people' }} the names of whoever changed
+     */
+    mergeMeeting(document) {
+      checkpoint();
+      const { participants } = store.getState();
+      if (!canMerge(getDocument(store.getState()), document)) return { status: 'other-meeting' };
+
+      let merged;
+      try {
+        merged = mergeParticipants(participants, document.participants);
+      } catch (error) {
+        if (error instanceof RangeError) return { status: 'too-many-people' };
+        throw error;
+      }
+      const [added, updated] = [[], []];
+      for (const person of merged) {
+        const known = participants.find(({ id }) => id === person.id);
+        if (known === undefined) added.push(person.name);
+        else if (!hasSameContent(known, person)) updated.push(person.name);
+      }
+      if (added.length + updated.length > 0) commit(() => merged);
+      return { status: 'merged', added, updated };
+    },
+
+    /**
+     * Adds somebody and shows their calendar, still empty.
+     *
+     * @returns {boolean} false if there is no room for more people
+     */
     addParticipant(name) {
       const { event, participants } = store.getState();
-      const person = { id: newId(), name, slots: createAvailability(event) };
-      commit([...participants, person], { view: 'person', activeId: person.id });
+      if (participants.length >= MAX_PARTICIPANTS) return false;
+      const person = revise({ id: newId(), name, slots: createAvailability(event) });
+      commit((people) => [...people, person], { view: 'person', activeId: person.id });
+      return true;
     },
 
     renameParticipant(id, name) {
       const { participants } = store.getState();
       if (participants.some((p) => p.id === id && p.name === name)) return;
-      commit(participants.map((p) => (p.id === id ? { ...p, name } : p)));
+      commit((people) => people.map((p) => (p.id === id ? revise(p, { name }) : p)));
     },
 
     /** @returns {boolean} false for the last person: a meeting always has somebody */
@@ -106,7 +200,9 @@ export function createActions({ store, history, newId }) {
       if (index === -1 || participants.length === 1) return false;
       const rest = participants.toSpliced(index, 1);
       const neighbor = rest[Math.min(index, rest.length - 1)];
-      commit(rest, { activeId: id === activeId ? neighbor.id : activeId });
+      commit((people) => people.filter((p) => p.id !== id), {
+        activeId: id === activeId ? neighbor.id : activeId,
+      });
       return true;
     },
 
@@ -146,9 +242,4 @@ export function createActions({ store, history, newId }) {
     /** @returns {boolean} false if there was nothing to redo */
     redo: () => travel(history.redo),
   };
-}
-
-/** A preview only changes slots, so nothing else has to be compared. */
-function sameAvailability(before, after) {
-  return before.every(({ slots }, i) => slots.every((value, s) => value === after[i].slots[s]));
 }

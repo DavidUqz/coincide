@@ -8,6 +8,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Share the meeting with a link that carries it whole. The address of the page is always up to date, so reloading or going back loses nothing.
+- Merge the links that other people send back, in any order. For each person the last change wins, and a merge can be undone.
+- Clear explanations for links that are incomplete, damaged or from a newer version.
+- Limit of 30 people, and a warning when a link is too long for some apps.
 - Compact and versioned format to carry a whole meeting inside a link, with a strict reader that rejects anything damaged or manipulated.
 - `npm run decode-link` shows what is inside a link, and `npm run link-size` compares its length with other formats.
 

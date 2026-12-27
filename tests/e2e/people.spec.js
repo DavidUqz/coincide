@@ -71,7 +71,7 @@ test('renames and removes somebody, and both can be undone', async ({ page }) =>
   await expect(chip(page, 'Alberto')).toHaveCount(0);
   await expect(chip(page, 'Ana')).toBeChecked();
   await expect(chip(page, 'Ana')).toBeFocused();
-  await expect(page.getByRole('status')).toContainText('Alberto ya no está en la reunión');
+  await expect(page.locator('#status')).toContainText('Alberto ya no está en la reunión');
 
   await page.keyboard.press('Control+z');
   await expect(chip(page, 'Alberto 0.5 h')).toBeChecked();

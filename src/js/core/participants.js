@@ -1,5 +1,8 @@
 import { assertAvailability } from './availability.js';
 
+/** What fits in a link that messaging apps accept. See docs/adr/0008. */
+export const MAX_PARTICIPANTS = 30;
+
 /**
  * @typedef {Object} Participant
  * @property {string} id

@@ -1,4 +1,5 @@
-import { formatDuration } from './format.js';
+import { MAX_PARTICIPANTS } from '../core/participants.js';
+import { formatDuration, formatNames } from './format.js';
 
 /**
  * Spanish copy for every problem the setup form can have: field → code → message.
@@ -40,6 +41,41 @@ export const SETUP_MESSAGES = {
     range: ({ min, max }) => `Escribe un número entre ${min} y ${max}.`,
   },
 };
+
+/** Problems of a link that the person can solve. The rest of them only say that it is damaged. */
+const INCOMPLETE = 'El enlace está incompleto. Pide que te lo manden otra vez y cópialo entero.';
+const LINK_MESSAGES = {
+  incomplete: INCOMPLETE,
+  truncated: INCOMPLETE,
+  'unsupported-version':
+    'El enlace es de una versión más nueva de Coincide. Recarga la página y ábrelo otra vez.',
+};
+
+/** @param {string} code of a DecodeError */
+export function linkMessage(code) {
+  return (
+    LINK_MESSAGES[code] ??
+    'El enlace está dañado y no se puede leer. Pide que te lo manden otra vez.'
+  );
+}
+
+/** What happened with a copy of the meeting: the result of actions.mergeMeeting. */
+export function describeMerge({ status, added, updated }) {
+  if (status === 'other-meeting') return 'Ese enlace es de otra reunión. Ábrelo en otra pestaña.';
+  if (status === 'too-many-people') {
+    return `Entre las dos copias hay más de ${MAX_PARTICIPANTS} personas, y no caben en un enlace.`;
+  }
+  const sentences = [];
+  if (added.length > 0) {
+    sentences.push(`Se ${added.length === 1 ? 'agregó' : 'agregaron'} ${formatNames(added)}.`);
+  }
+  if (updated.length > 0) {
+    sentences.push(
+      `Se ${updated.length === 1 ? 'actualizó' : 'actualizaron'} ${formatNames(updated)}.`,
+    );
+  }
+  return sentences.length === 0 ? 'Ese enlace no trae nada nuevo.' : sentences.join(' ');
+}
 
 const FALLBACK = 'Revisa este campo.';
 

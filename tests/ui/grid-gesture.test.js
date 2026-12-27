@@ -17,9 +17,14 @@ let gesture;
 beforeEach(() => {
   let ids = 0;
   store = createStore(INITIAL_STATE);
-  actions = createActions({ store, history: createHistory(), newId: () => `id-${++ids}` });
+  actions = createActions({
+    store,
+    history: createHistory(),
+    newId: () => `id-${++ids}`,
+    now: () => 0,
+  });
   gesture = createGesture({ store, actions });
-  actions.startEvent(
+  actions.startMeeting(
     {
       title: 'Junta',
       dayStarts: [MONDAY, MONDAY + DAY],
@@ -74,9 +79,10 @@ describe('gesture', () => {
 
   it('never writes over another person chosen with a second finger', () => {
     actions.addParticipant('Beto');
-    actions.showPerson('id-1');
+    const [ana, beto] = store.getState().participants;
+    actions.showPerson(ana.id);
     gesture.start({ pointerId: 1, cell: at(0, 0) });
-    actions.showPerson('id-2');
+    actions.showPerson(beto.id);
     gesture.move(1, at(1, 3));
     gesture.end(1);
     assert.equal(draw(0), '#...|....');
