@@ -21,6 +21,8 @@
     "bench": "node --max-semi-space-size=64 benchmarks/scheduler.bench.js",
     "bench:quick": "node benchmarks/scheduler.bench.js --quick",
     "bench:chart": "node benchmarks/chart.js",
+    "link-size": "node scripts/link-size.js",
+    "decode-link": "node scripts/decode-link.js",
     "check": "npm run lint && npm run format:check && npm test"
   },
   "devDependencies": {
