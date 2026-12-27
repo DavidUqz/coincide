@@ -12,6 +12,9 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Calendar with one column per day. Consecutive free slots are drawn as one block with its hours, and on a phone each day takes the whole width.
 - Drag to mark or clear several slots with a mouse, a pen or a finger. On touch screens, swiping scrolls until «Pintar» is on.
 - The whole calendar works with the keyboard: arrows, Space to mark, Shift with the arrows for several slots.
+- People of the meeting: add, rename and remove them, and see the hours of each one.
+- View of the group, with how many people can at each hour and who is missing.
+- The five best options, always up to date. Choosing one frames it in the calendar.
 - Undo and redo, with buttons and with the usual keyboard shortcuts.
 - Light and dark themes based on a school notebook, with contrast checked by a test.
 
