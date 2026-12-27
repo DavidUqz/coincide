@@ -14,12 +14,24 @@ const time = new Intl.DateTimeFormat(LOCALE, {
   hourCycle: 'h23',
 });
 const longDay = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDay = new Intl.DateTimeFormat(LOCALE, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
 
 /** '09:00' */
 export const formatTime = (instant) => time.format(instant);
 
 /** 'lunes 16 de noviembre' (Intl adds a comma that reads badly in the middle of a sentence) */
 export const formatLongDay = (instant) => longDay.format(instant).replace(',', '');
+
+/** { weekday: 'lun', day: '16', month: 'nov' } */
+export function formatDayParts(instant) {
+  const parts = shortDay.formatToParts(instant);
+  const valueOf = (type) => parts.find((part) => part.type === type).value;
+  return { weekday: valueOf('weekday'), day: valueOf('day'), month: valueOf('month') };
+}
 
 /** 1 → '30 min', 2 → '1 h', 3 → '1 h 30 min' */
 export function formatDuration(slots) {

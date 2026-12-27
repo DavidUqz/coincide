@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/calendar.css" />
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
@@ -198,6 +199,28 @@
           <h1 id="event-title" tabindex="-1"></h1>
           <p id="event-summary"></p>
         </header>
+
+        <section id="availability" aria-labelledby="availability-title">
+          <div class="toolbar">
+            <h2 id="availability-title">Marca cuándo puedes</h2>
+            <div class="button-group" id="day-nav" hidden>
+              <button class="button" id="previous-day" type="button" aria-controls="cal-scroller">
+                Día anterior
+              </button>
+              <button class="button" id="next-day" type="button" aria-controls="cal-scroller">
+                Día siguiente
+              </button>
+            </div>
+          </div>
+
+          <!-- The frame measures and the scroller scrolls: a container query cannot change the
+               element it measures. -->
+          <div class="cal-frame">
+            <div class="cal-scroller" id="cal-scroller" tabindex="0">
+              <div class="cal" role="grid" aria-multiselectable="true"></div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 

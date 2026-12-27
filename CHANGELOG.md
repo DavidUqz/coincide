@@ -9,6 +9,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ### Added
 
 - Form to create a meeting. It shows all the errors together, in Spanish, and removes each one as soon as it is fixed.
+- Calendar with one column per day. Consecutive free slots are drawn as one block with its hours, and on a phone each day takes the whole width.
 - Light and dark themes based on a school notebook, with contrast checked by a test.
 
 ## [0.1.0] - 2026-12-27
