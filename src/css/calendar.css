@@ -98,6 +98,13 @@
     text-align: right;
   }
 
+  .cal-next-day {
+    display: block;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
   .cal-cell {
     overflow: hidden;
     padding: 0 0.25rem 0 0.6rem;
@@ -127,6 +134,10 @@
 
   .cal-head + .cal-row .cal-cell {
     border-top-color: transparent;
+  }
+
+  .is-midnight .cal-cell {
+    border-top: 2px solid var(--ink-soft);
   }
 
   /* Pencil lines over the days off. They stay visible over any color of the cell. */

@@ -114,3 +114,24 @@ test.describe('in a time zone that changes its clocks', () => {
     await expect(page.locator('.cal-shift')).toHaveCount(0);
   });
 });
+
+test('somebody in another time zone reads their own hours and dates', async ({
+  page,
+  openDevice,
+}) => {
+  // From 08:00 to 22:00 in Mexico City is from 15:00 to 05:00 in Madrid.
+  await createMeeting(page, { days: '2', minAttendees: '1' });
+  for (const slot of [18, 19]) await page.locator(`[data-slot="${slot}"]`).click();
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  const link = await page.locator('#shareLink').inputValue();
+  const result = (view) => view.locator('#results').getByRole('listitem');
+  await expect(result(page)).toContainText('lunes 16 de noviembre 17:00 a 18:00');
+  await expect(page.locator('.cal-next-day')).toHaveCount(0);
+
+  const madrid = await openDevice({ timezoneId: 'Europe/Madrid' });
+  await madrid.goto(link);
+  await expect(result(madrid)).toContainText('martes 17 de noviembre 00:00 a 01:00');
+  await expect(madrid.locator('#event-summary')).toContainText('15:00 a 05:00 del día siguiente');
+  await expect(madrid.getByRole('rowheader', { name: '00:00 +1 día' })).toBeAttached();
+  await expect(madrid.locator('.cal-next-day')).toHaveCount(1);
+});
