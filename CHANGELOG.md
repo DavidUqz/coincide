@@ -6,22 +6,25 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Save any of the options as an `.ics` file, which calendar apps can import.
+- Title, description and image for the chats where the link is shared.
+- Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
+- The browser tests also run in Firefox and in WebKit.
+
 ### Changed
 
 - The summary of a meeting no longer repeats the month, so it takes one line less on a phone.
 - The modules load with `modulepreload` and low priority. On a phone network, the app can be used 19% earlier (`docs/performance.md`).
-
-### Added
-
-- Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
-- The browser tests also run in Firefox and in WebKit.
-- Save any of the options as an `.ics` file, which calendar apps can import.
 
 ### Fixed
 
 - A slow click near the edge of the window marked several hours, because the calendar scrolled under the pointer.
 - On some phones the calendar jumped while marking, when the hours of a person needed more space.
 - A drag that started on the text of a block did not end if the button was released outside the calendar.
+- On a touch screen, the names of who is missing no longer disappear when the finger is lifted.
+- The view of the group no longer explains how to mark hours with the keyboard, because nothing can be marked there.
 - A title with a very long word no longer makes the page wider than the screen.
 
 ## [0.4.0] - 2026-12-27
