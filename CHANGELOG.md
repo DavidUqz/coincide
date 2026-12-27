@@ -19,6 +19,9 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Fixed
 
+- A slow click near the edge of the window marked several hours, because the calendar scrolled under the pointer.
+- On some phones the calendar jumped while marking, when the hours of a person needed more space.
+- A drag that started on the text of a block did not end if the button was released outside the calendar.
 - A title with a very long word no longer makes the page wider than the screen.
 
 ## [0.4.0] - 2026-12-27

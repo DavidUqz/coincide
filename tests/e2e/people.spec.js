@@ -29,6 +29,23 @@ test('keeps the hours of each person apart', async ({ page }) => {
   await expect(chip(page, 'Beto 0.5 h')).toBeVisible();
 });
 
+test('the calendar stays in its place while somebody marks', async ({ page }) => {
+  // At this width the calendar used to jump: the chip of Beto fitted in the first line with "0 h"
+  // and "1 h", but not with "0.5 h".
+  await page.setViewportSize({ width: 360, height: 800 });
+  await createMeeting(page);
+  await addPerson(page, 'Beto');
+
+  const position = () =>
+    page.locator('.cal').evaluate((it) => it.getBoundingClientRect().top + window.scrollY);
+  const before = await position();
+  for (const slot of [2, 3, 4]) {
+    await cell(page, slot).click();
+    await expect(cell(page, slot)).toHaveAttribute('aria-selected', 'true');
+    expect(await position()).toBe(before);
+  }
+});
+
 test('shows how many people can in the view of the group', async ({ page }) => {
   await createMeeting(page, { startHour: '9', endHour: '12' });
   for (const slot of [0, 1, 2]) await cell(page, slot).click();
