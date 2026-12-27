@@ -1,3 +1,5 @@
+import { keepFocus } from './keep-focus.js';
+
 /**
  * Messages that everybody has to see, at the top of the page. The region is always there and only
  * its content changes: screen readers do not announce a region that has just appeared.
@@ -16,8 +18,11 @@ export function createNotifier(region) {
       button.type = 'button';
       button.textContent = label;
       button.addEventListener('click', () => {
-        notice.remove();
-        run?.();
+        const close = () => {
+          notice.remove();
+          run?.();
+        };
+        keepFocus(close, () => region.closest('main'));
       });
       buttons.append(button);
     };

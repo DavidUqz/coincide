@@ -1,5 +1,6 @@
 import { toFragment } from '../core/encoding.js';
 import { formatCount, formatLongDay } from './format.js';
+import { keepFocus } from './keep-focus.js';
 
 /**
  * The meetings that are stored in this device, in the first page.
@@ -40,13 +41,12 @@ export function mountRecentMeetings(section, { store, drafts, notify }) {
     // Without a question, because it can be undone.
     button.addEventListener('click', () => {
       drafts.remove(meeting.key);
-      show();
+      keepFocus(show, () => (section.hidden ? section.closest('main') : title));
       const undo = () => {
         drafts.save(meeting, selfId);
         show();
       };
       notify(`«${event.title}» ya no está en este dispositivo.`, { label: 'Deshacer', run: undo });
-      if (!section.hidden) title.focus(); // the button that had the focus is gone
     });
 
     item.append(link, details, button);

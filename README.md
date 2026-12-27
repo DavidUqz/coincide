@@ -14,7 +14,7 @@ Find the hour when everybody can meet. There are no accounts and no server: the 
 - **A whole meeting in a link.** A typical week with 20 people takes 1,152 characters, 2.7 times less than in JSON. The reader treats every link as hostile: fuzzing checks that it either rejects the data or can write back exactly the same.
 - **Copies that merge without a server.** Each person edits on their own, and the links can come back in any order. The merge is commutative, associative and idempotent, and tests check the three properties.
 - **Mouse, finger and keyboard** drive the same state machine, so a drag means the same with all of them and is one step to undo.
-- **No dependencies at runtime and no build step**: 54 native modules, under a strict Content Security Policy. Lighthouse gives 100 in its four categories ([how it was measured](docs/performance.md)).
+- **No dependencies at runtime and no build step**: 55 native modules, under a strict Content Security Policy. Lighthouse gives 100 in its four categories ([how it was measured](docs/performance.md)).
 
 ## The problem
 
