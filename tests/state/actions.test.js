@@ -1,8 +1,9 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { MAX_PARTICIPANTS } from '../../src/js/core/participants.js';
 import { INITIAL_STATE, createActions } from '../../src/js/state/actions.js';
 import { createHistory } from '../../src/js/state/history.js';
-import { getEditedParticipant } from '../../src/js/state/selectors.js';
+import { getDocument, getEditedParticipant } from '../../src/js/state/selectors.js';
 import { createStore } from '../../src/js/state/store.js';
 import { patternFromSlots, slotsFromPattern } from '../helpers/patterns.js';
 
@@ -16,12 +17,19 @@ const INPUT = {
 
 let store;
 let actions;
+let clock;
 
 beforeEach(() => {
   let ids = 0;
+  clock = 1000;
   store = createStore(INITIAL_STATE);
-  actions = createActions({ store, history: createHistory(), newId: () => `id-${++ids}` });
-  actions.startEvent(INPUT, 'Ana');
+  actions = createActions({
+    store,
+    history: createHistory(),
+    newId: () => `id-${ids++}`,
+    now: () => clock,
+  });
+  actions.startMeeting(INPUT, 'Ana');
 });
 
 const activeSlots = () => patternFromSlots(getEditedParticipant(store.getState()).slots, 6);
@@ -33,11 +41,12 @@ function mark(pattern) {
 }
 
 describe('actions', () => {
-  it('start an event with its organizer, ready to edit', () => {
-    const { event, participants, activeId, canUndo } = store.getState();
+  it('start a meeting with its organizer, ready to edit', () => {
+    const { key, event, participants, activeId, canUndo } = store.getState();
+    assert.equal(key, 'id-0');
     assert.equal(event.title, 'Junta');
     assert.deepEqual(participants, [
-      { id: 'id-1', name: 'Ana', slots: slotsFromPattern('......') },
+      { id: 'id-1', name: 'Ana', slots: slotsFromPattern('......'), updatedAt: 1000 },
     ]);
     assert.equal(activeId, 'id-1');
     assert.equal(canUndo, false);
@@ -127,9 +136,9 @@ describe('actions', () => {
     assert.equal(patternFromSlots(participants[0].slots, 6), '......');
   });
 
-  it('forget the history when another event starts', () => {
+  it('forget the history when another meeting starts', () => {
     mark('#.....');
-    actions.startEvent(INPUT, 'Beto');
+    actions.startMeeting(INPUT, 'Beto');
     assert.equal(store.getState().canUndo, false);
     assert.equal(actions.undo(), false);
   });
@@ -223,5 +232,129 @@ describe('the framed result', () => {
     actions.showBlock(block);
     actions.undo();
     assert.equal(store.getState().shownBlock, null);
+  });
+});
+
+describe('the date of each version', () => {
+  const person = (name) => store.getState().participants.find((p) => p.name === name);
+
+  it('changes when a gesture ends, and only for that person', () => {
+    actions.addParticipant('Beto');
+    clock = 1100;
+    actions.preview(slotsFromPattern('#.....'));
+    assert.equal(person('Beto').updatedAt, 1000);
+    actions.checkpoint();
+    assert.equal(person('Beto').updatedAt, 1100);
+    assert.equal(person('Ana').updatedAt, 1000);
+  });
+
+  it('is new when something is undone or redone, or the change would come back in a merge', () => {
+    clock = 1100;
+    mark('#.....');
+    clock = 1200;
+    actions.undo();
+    assert.equal(person('Ana').updatedAt, 1200);
+    actions.redo();
+    assert.equal(person('Ana').updatedAt, 1201); // the clock says 1200 again
+  });
+
+  it('does not change for whoever an undo leaves as they were', () => {
+    actions.addParticipant('Beto');
+    clock = 1100;
+    actions.undo();
+    assert.equal(person('Ana').updatedAt, 1000);
+  });
+});
+
+describe('a meeting that arrives in a link', () => {
+  /** Another device that opened the same meeting. */
+  function openCopy() {
+    const copy = createStore(INITIAL_STATE);
+    let ids = 0;
+    const copyActions = createActions({
+      store: copy,
+      history: createHistory(),
+      newId: () => `copy-${ids++}`,
+      now: () => clock,
+    });
+    copyActions.openMeeting(getDocument(store.getState()));
+    return { store: copy, actions: copyActions };
+  }
+
+  it('opens with the view of the group and without history', () => {
+    mark('##....');
+    const copy = openCopy();
+    const { view, canUndo, participants, activeId } = copy.store.getState();
+    assert.deepEqual([view, canUndo, activeId], ['group', false, 'id-1']);
+    assert.deepEqual(participants, store.getState().participants);
+  });
+
+  it('is merged in one step that can be undone', () => {
+    const copy = openCopy();
+    copy.actions.addParticipant('Beto');
+    copy.actions.preview(slotsFromPattern('..##..'));
+    copy.actions.checkpoint();
+
+    const result = actions.mergeMeeting(getDocument(copy.store.getState()));
+    assert.deepEqual(result, { status: 'merged', added: ['Beto'], updated: [] });
+    assert.equal(store.getState().participants.length, 2);
+    actions.undo();
+    assert.equal(store.getState().participants.length, 1);
+  });
+
+  it('reaches the same result in both sides', () => {
+    actions.addParticipant('Beto');
+    const copy = openCopy();
+    clock = 1100;
+    mark('#.....'); // Beto, here
+    clock = 1200;
+    copy.actions.showPerson('id-1');
+    copy.actions.preview(slotsFromPattern('.....#')); // Ana, there
+    copy.actions.checkpoint();
+
+    const [here, there] = [getDocument(store.getState()), getDocument(copy.store.getState())];
+    const result = actions.mergeMeeting(there);
+    copy.actions.mergeMeeting(here);
+    assert.deepEqual(result, { status: 'merged', added: [], updated: ['Ana'] });
+    assert.deepEqual(store.getState().participants, copy.store.getState().participants);
+  });
+
+  it('leaves no step if it brings nothing new', () => {
+    const before = store.getState();
+    const result = actions.mergeMeeting(getDocument(openCopy().store.getState()));
+    assert.deepEqual(result, { status: 'merged', added: [], updated: [] });
+    assert.equal(store.getState(), before);
+  });
+
+  it('does not bring back what was undone after sharing', () => {
+    mark('######');
+    const shared = getDocument(store.getState());
+    actions.undo();
+    actions.mergeMeeting(shared);
+    assert.equal(activeSlots(), '......');
+  });
+
+  it('is rejected if it is another meeting or there would be too many people', () => {
+    const other = { ...getDocument(store.getState()), key: 'other' };
+    assert.deepEqual(actions.mergeMeeting(other), { status: 'other-meeting' });
+
+    const copy = openCopy();
+    while (copy.actions.addParticipant('Somebody'));
+    assert.equal(copy.store.getState().participants.length, MAX_PARTICIPANTS);
+    actions.addParticipant('Beto');
+    const before = store.getState();
+    const result = actions.mergeMeeting(getDocument(copy.store.getState()));
+    assert.deepEqual(result, { status: 'too-many-people' });
+    assert.equal(store.getState(), before);
+  });
+});
+
+describe('the order of the people', () => {
+  it('is alphabetical, whoever arrives first', () => {
+    const names = () => store.getState().participants.map(({ name }) => name);
+    for (const name of ['Zoe', 'Ángel']) actions.addParticipant(name);
+    assert.deepEqual(names(), ['Ana', 'Ángel', 'Zoe']);
+    actions.renameParticipant('id-1', 'Mariana');
+    assert.deepEqual(names(), ['Ángel', 'Mariana', 'Zoe']);
   });
 });
