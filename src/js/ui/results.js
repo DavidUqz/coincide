@@ -5,12 +5,14 @@ import { rangeToInstants, slotToInstant } from '../core/time.js';
 import { getPeopleForSearch } from '../state/selectors.js';
 import { downloadText } from './download.js';
 import { formatDuration, formatLongDay, formatSlotRange } from './format.js';
+import { keepFocus } from './keep-focus.js';
 import { describeAttendance, explainNoResults } from './results-model.js';
 
 const LIMIT = 5;
 
 /** The best times for the meeting, always up to date. */
 export function mountResults(section, { store, actions }) {
+  const title = section.querySelector('h2');
   const list = section.querySelector('ol');
   const order = section.querySelector('#results-order');
   const empty = section.querySelector('.results-empty');
@@ -30,7 +32,11 @@ export function mountResults(section, { store, actions }) {
     isScheduled = true;
     requestAnimationFrame(() => {
       isScheduled = false;
-      render(store.getState());
+      // With fewer results, the one that has the focus can disappear.
+      keepFocus(
+        () => render(store.getState()),
+        () => title,
+      );
     });
   });
 

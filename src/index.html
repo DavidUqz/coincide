@@ -83,6 +83,7 @@
     <link rel="modulepreload" href="js/ui/results-model.js" fetchpriority="low" />
     <link rel="modulepreload" href="js/ui/address.js" fetchpriority="low" />
     <link rel="modulepreload" href="js/ui/messages.js" fetchpriority="low" />
+    <link rel="modulepreload" href="js/ui/keep-focus.js" fetchpriority="low" />
     <link rel="modulepreload" href="js/core/ics.js" fetchpriority="low" />
     <link rel="modulepreload" href="js/core/scheduler.js" fetchpriority="low" />
     <link rel="modulepreload" href="js/ui/download.js" fetchpriority="low" />
@@ -112,7 +113,7 @@
 
       <div class="home" id="home-view">
         <section class="intro">
-          <h1>Encuentra la hora en que todos pueden</h1>
+          <h1 tabindex="-1">Encuentra la hora en que todos pueden</h1>
           <p class="lead">
             Cada quien marca cuándo puede, comparten un enlace y Coincide les dice en qué horarios
             coinciden. Sin cuentas y sin servidor.
@@ -421,7 +422,7 @@
         </section>
 
         <section class="results" id="results" aria-labelledby="results-title">
-          <h2 id="results-title">Mejores opciones</h2>
+          <h2 id="results-title" tabindex="-1">Mejores opciones</h2>
           <p class="hint" id="results-order" hidden>
             Primero, las que juntan a más personas. Elige una para verla en el calendario.
           </p>
