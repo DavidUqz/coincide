@@ -26,6 +26,12 @@ beforeEach(() => {
 
 const activeSlots = () => patternFromSlots(getActiveParticipant(store.getState()).slots, 6);
 
+/** A gesture that ends with this availability. */
+function mark(pattern) {
+  actions.preview(slotsFromPattern(pattern));
+  actions.checkpoint();
+}
+
 describe('actions', () => {
   it('start an event with its organizer, ready to edit', () => {
     const { event, participants, activeId, canUndo } = store.getState();
@@ -37,15 +43,13 @@ describe('actions', () => {
     assert.equal(canUndo, false);
   });
 
-  it('toggle a slot, undo it and redo it', () => {
-    actions.toggleSlot(3);
+  it('mark slots, undo it and redo it', () => {
+    mark('...#..');
     assert.equal(activeSlots(), '...#..');
     assert.equal(actions.undo(), true);
     assert.equal(activeSlots(), '......');
     assert.equal(actions.redo(), true);
     assert.equal(activeSlots(), '...#..');
-    actions.toggleSlot(3);
-    assert.equal(activeSlots(), '......');
   });
 
   it('say when there is nothing to undo or redo', () => {
@@ -55,18 +59,17 @@ describe('actions', () => {
 
   it('keep canUndo and canRedo up to date in the state', () => {
     const flags = () => [store.getState().canUndo, store.getState().canRedo];
-    actions.toggleSlot(0);
+    mark('#.....');
     assert.deepEqual(flags(), [true, false]);
     actions.undo();
     assert.deepEqual(flags(), [false, true]);
   });
 
   it('turn a whole gesture into a single step', () => {
-    actions.toggleSlot(0);
-    const before = store.getState().participants;
+    mark('#.....');
     for (const pattern of ['#.#...', '#.##..', '#.###.'])
       actions.preview(slotsFromPattern(pattern));
-    actions.checkpoint(before);
+    actions.checkpoint();
 
     assert.equal(activeSlots(), '#.###.');
     actions.undo();
@@ -78,9 +81,23 @@ describe('actions', () => {
   it('discard a cancelled gesture without leaving a step', () => {
     const before = store.getState().participants;
     actions.preview(slotsFromPattern('######'));
-    actions.restore(before);
+    actions.discardPreview();
     assert.equal(store.getState().participants, before);
     assert.equal(store.getState().canUndo, false);
+  });
+
+  it('do not lose any step when undoing in the middle of a gesture', () => {
+    mark('#.....');
+    mark('##....');
+    actions.preview(slotsFromPattern('##.###'));
+    actions.undo();
+    assert.equal(activeSlots(), '#.....');
+    actions.undo();
+    assert.equal(activeSlots(), '......');
+    actions.redo();
+    actions.redo();
+    assert.equal(activeSlots(), '##....');
+    assert.equal(store.getState().canRedo, false);
   });
 
   it('do not record how the finger behaves', () => {
@@ -90,18 +107,23 @@ describe('actions', () => {
   });
 
   it('leave no step for a gesture that changed nothing', () => {
-    actions.checkpoint(store.getState().participants);
+    const before = store.getState().participants;
+    actions.checkpoint();
+    actions.preview(slotsFromPattern('##....'));
+    actions.preview(slotsFromPattern('......'));
+    actions.checkpoint();
+    assert.equal(store.getState().participants, before);
     assert.equal(store.getState().canUndo, false);
   });
 
   it('never modify the previous state', () => {
     const { participants } = store.getState();
-    actions.toggleSlot(2);
+    mark('..#...');
     assert.equal(patternFromSlots(participants[0].slots, 6), '......');
   });
 
   it('forget the history when another event starts', () => {
-    actions.toggleSlot(0);
+    mark('#.....');
     actions.startEvent(INPUT, 'Beto');
     assert.equal(store.getState().canUndo, false);
     assert.equal(actions.undo(), false);
