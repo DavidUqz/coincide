@@ -53,6 +53,11 @@ export default [
       ],
     },
   },
+  // Each layer only knows the ones below it: ui → state → core, and services → core
+  layer('core', ['state', 'services', 'ui']),
+  layer('state', ['services', 'ui']),
+  layer('services', ['state', 'ui']),
+  layer('ui', ['services']),
   {
     // Tests, benchmarks, scripts and config files run in Node
     files: ['tests/**/*.js', 'benchmarks/**/*.js', 'scripts/**/*.js', '*.config.js'],
@@ -71,3 +76,16 @@ export default [
     },
   },
 ];
+
+function layer(name, forbidden) {
+  const patterns = [
+    {
+      group: forbidden.map((other) => `**/${other}/*`),
+      message: `${name}/ cannot depend on that layer: see the architecture in the README.`,
+    },
+  ];
+  return {
+    files: [`src/js/${name}/**/*.js`],
+    rules: { 'no-restricted-imports': ['error', { patterns }] },
+  };
+}

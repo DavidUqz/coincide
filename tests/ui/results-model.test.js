@@ -22,7 +22,7 @@ describe('describeAttendance', () => {
   ];
   for (const [description, participants, canAttend, expected] of cases) {
     it(`says it when ${description}`, () => {
-      assert.equal(describeAttendance(participants, canAttend), expected);
+      assert.equal(withoutNbsp(describeAttendance(participants, canAttend)), expected);
     });
   }
 });
@@ -45,7 +45,7 @@ describe('explainNoResults', () => {
   it('asks for more people before anything else', () => {
     assert.equal(
       explain(2, 3, people('Ana', 'Beto'), [2, 2, 1]),
-      'Buscan al menos 3 personas y por ahora hay 2. Agrega a quienes faltan.',
+      'Buscan al menos 3 personas y por ahora hay 2. Agrega a quienes faltan o mándales el enlace.',
     );
   });
 

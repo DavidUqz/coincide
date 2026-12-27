@@ -78,12 +78,12 @@ export function createDraftStore({ storage, now }) {
     }
   }
 
-  return { load, list, save, remove };
-}
+  /** The meeting that another tab has just stored, or null if it is something else. */
+  function keyOf(storageKey) {
+    return storageKey?.startsWith(PREFIX) ? storageKey.slice(PREFIX.length) : null;
+  }
 
-/** The key of the meeting when another tab has just stored it, or null if it is something else. */
-export function draftKeyOf(storageKey) {
-  return storageKey?.startsWith(PREFIX) ? storageKey.slice(PREFIX.length) : null;
+  return { load, list, save, remove, keyOf };
 }
 
 /** @throws if it is damaged */

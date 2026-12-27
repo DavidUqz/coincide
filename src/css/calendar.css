@@ -213,7 +213,7 @@
   }
 
   /* aria-describedby reads it even while it is not displayed. */
-  .cal-frame:not(:has(.cal-cell:focus-visible)) + .keyboard-help {
+  .cal-frame:not(:has(.cal[aria-describedby] .cal-cell:focus-visible)) + .keyboard-help {
     display: none;
   }
 

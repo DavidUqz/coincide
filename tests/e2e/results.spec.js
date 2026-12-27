@@ -78,7 +78,7 @@ test('saves a result as a file for the calendar of the person', async ({ page })
   expect(download.suggestedFilename()).toBe('revision-final.ics');
   const lines = (await readFile(await download.path(), 'utf8')).split('\r\n');
   expect(lines).toContain('SUMMARY:Revisión final');
-  expect(lines).toContain('DESCRIPTION:Pueden todos\\, 2 de 2.');
+  expect(lines).toContain('DESCRIPTION:Pueden todos\\, 2\u00a0de\u00a02.');
   expect(lines).toContain('DTSTART:20261116T153000Z'); // 9:30 in Mexico City
   expect(lines).toContain('DTEND:20261116T170000Z');
 });

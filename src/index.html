@@ -14,6 +14,21 @@
       content="Cada quien marca cuándo puede, comparten un enlace y Coincide les dice en qué horarios coinciden. Sin cuentas y sin servidor."
     />
     <meta name="color-scheme" content="light dark" />
+    <!-- What a chat shows when somebody shares the link. It has no canonical address on purpose:
+         Safari on the iPhone shares that one instead of the real one, without the fragment, and the
+         meeting would be lost (https://bugs.webkit.org/show_bug.cgi?id=250317). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content="Coincide: encuentra la hora en que todos pueden" />
+    <meta
+      property="og:description"
+      content="Marca cuándo puedes y mira en qué horarios coincide tu grupo. Sin cuentas y sin servidor."
+    />
+    <meta property="og:image" content="https://daviduqz.github.io/coincide/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tres horarios marcados y el rato en que coinciden" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Relative paths: GitHub Pages serves the site from /coincide/, not from the root. -->
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="css/tokens.css" />
@@ -368,12 +383,7 @@
                element it measures. -->
           <div class="cal-frame">
             <div class="cal-scroller" id="cal-scroller">
-              <div
-                class="cal"
-                role="grid"
-                aria-multiselectable="true"
-                aria-describedby="keyboard-help"
-              ></div>
+              <div class="cal" role="grid"></div>
             </div>
           </div>
           <p class="hint keyboard-help" id="keyboard-help">

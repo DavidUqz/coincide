@@ -1,7 +1,7 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { numberToId } from '../../src/js/core/encoding.js';
-import { createDraftStore, draftKeyOf } from '../../src/js/services/drafts.js';
+import { createDraftStore } from '../../src/js/services/drafts.js';
 import { randomDocument } from '../helpers/generators.js';
 import { mulberry32 } from '../helpers/random.js';
 import { createForbiddenStorage, createMemoryStorage } from '../helpers/storage.js';
@@ -112,10 +112,10 @@ describe('drafts without room', () => {
   });
 });
 
-describe('draftKeyOf', () => {
+describe('keyOf', () => {
   it('recognizes the drafts among all that a page can store', () => {
-    assert.equal(draftKeyOf('coincide:draft:0000000a'), '0000000a');
-    assert.equal(draftKeyOf('coincide:holidays:v4:MX:2026'), null);
-    assert.equal(draftKeyOf(null), null); // localStorage.clear()
+    assert.equal(drafts.keyOf('coincide:draft:0000000a'), '0000000a');
+    assert.equal(drafts.keyOf('coincide:holidays:v4:MX:2026'), null);
+    assert.equal(drafts.keyOf(null), null); // localStorage.clear()
   });
 });

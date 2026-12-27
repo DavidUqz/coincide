@@ -9,7 +9,6 @@ export function mountHint(section, { store }) {
   const personHint = section.querySelector('#person-hint');
   const groupHint = section.querySelector('#group-hint');
   const instructions = groupHint.textContent;
-
   const whoCan = section.querySelectorAll('[data-who-can]');
 
   store.subscribe((state, previous) => {
@@ -30,8 +29,9 @@ export function mountHint(section, { store }) {
   };
   calendar.addEventListener('pointerover', describe);
   calendar.addEventListener('focusin', describe);
-  calendar.addEventListener('pointerleave', () => {
-    groupHint.textContent = instructions;
+  // A finger also "leaves" when it is lifted, and then the person is still reading.
+  calendar.addEventListener('pointerleave', ({ pointerType }) => {
+    if (pointerType === 'mouse') groupHint.textContent = instructions;
   });
 }
 

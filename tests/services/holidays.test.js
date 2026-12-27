@@ -84,7 +84,12 @@ describe('holiday service', () => {
       'the server takes too long',
       (_url, { signal }) =>
         new Promise((_resolve, reject) => {
-          signal.addEventListener('abort', () => reject(signal.reason));
+          // The timer of AbortSignal.timeout() does not keep Node running by itself.
+          const keepRunning = setTimeout(() => {}, 1000);
+          signal.addEventListener('abort', () => {
+            clearTimeout(keepRunning);
+            reject(signal.reason);
+          });
         }),
     ],
   ];

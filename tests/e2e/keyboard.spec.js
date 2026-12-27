@@ -1,4 +1,4 @@
-import { createMeeting, expect, test } from './fixtures.js';
+import { choose, createMeeting, expect, test } from './fixtures.js';
 
 test.skip(({ isMobile }) => isMobile, 'phones have no keyboard');
 
@@ -115,4 +115,12 @@ test('explains the keys only to whoever uses them', async ({ page }) => {
   await expect(page.getByRole('grid')).toHaveAccessibleDescription(/^Usa las flechas/);
   await press(page, 'ArrowDown');
   await expect(help).toBeVisible();
+
+  // In the view of the group they would be wrong: nothing can be marked there.
+  await choose(page, 'Todos');
+  await cell(page, 5).focus();
+  await press(page, 'ArrowDown');
+  await expect(cell(page, 6)).toBeFocused();
+  await expect(help).toBeHidden();
+  await expect(page.getByRole('grid')).toHaveAccessibleDescription('');
 });
