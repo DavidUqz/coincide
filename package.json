@@ -1,6 +1,6 @@
 {
   "name": "coincide",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Find the best meeting time for your team. Prefix-sum scheduling, no server, shareable by link.",
   "author": "David Urquiza",
