@@ -1,0 +1,169 @@
+@layer components {
+  .cal-frame {
+    container: calendar / inline-size;
+  }
+
+  .cal-scroller {
+    max-height: min(75dvh, 46rem);
+    overflow: auto;
+    /* Reaching the end of the calendar does not start moving the page. */
+    overscroll-behavior: contain;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  .cal {
+    --time-col: 3.75rem;
+    --day-min: 5.5rem;
+    display: grid;
+    grid-template-columns: var(--time-col) repeat(var(--days), minmax(var(--day-min), 1fr));
+    grid-template-rows: auto repeat(var(--slots), var(--square));
+    width: max-content;
+    min-width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * ARIA needs the cells inside rows, and CSS Grid only places direct children. With subgrid each
+   * row takes the whole width and shares the columns of the calendar.
+   */
+  .cal-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  /* What stays in place while scrolling needs its own background. */
+  .cal-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-bottom: 1px solid var(--line-strong);
+    background-color: var(--surface);
+  }
+
+  .cal-corner,
+  .cal-time {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: var(--surface);
+  }
+
+  .cal-day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 0.3em;
+    padding: var(--space-2) var(--space-1);
+    border-left: 1px solid var(--line-strong);
+    line-height: 1.2;
+  }
+
+  .cal-weekday,
+  .cal-month,
+  .cal-shift {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .cal-number {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .cal-shift {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .cal-time {
+    padding: 0.2rem var(--space-2) 0 0;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1;
+    text-align: right;
+  }
+
+  .cal-cell {
+    overflow: hidden;
+    padding: 0.3rem 0.25rem 0 0.6rem;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line-strong);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .is-hour .cal-cell {
+    border-top-color: var(--line-strong);
+  }
+
+  .cal-head + .cal-row .cal-cell {
+    border-top-color: transparent;
+  }
+
+  /* On touch screens the last cell would keep the color after lifting the finger. */
+  @media (hover: hover) {
+    .cal-cell:hover {
+      background-color: var(--heat-1);
+    }
+  }
+
+  /*
+   * A stroke of highlighter. The dark edge and the written hours say the same as the color, for
+   * people who cannot see the difference between yellow and white.
+   */
+  .cal-cell[aria-selected='true'] {
+    background-color: var(--marker);
+    box-shadow: inset 4px 0 0 var(--marker-edge);
+    color: var(--on-marker);
+  }
+
+  /* Without the line of the hour, the stroke and its edge look continuous. */
+  .cal-cell[data-run='middle'],
+  .cal-cell[data-run='end'] {
+    border-top-width: 0;
+  }
+
+  .cal-cell[data-run='start'],
+  .cal-cell[data-run='only'] {
+    border-top-left-radius: 0.375rem;
+    border-top-right-radius: 0.375rem;
+  }
+
+  .cal-cell[data-run='end'],
+  .cal-cell[data-run='only'] {
+    border-bottom-left-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+  }
+
+  /* On a narrow screen each day takes the whole width and stops in its place when swiping. */
+  @container calendar (width < 40rem) {
+    .cal {
+      --day-min: calc(100cqi - var(--time-col) - 2px);
+    }
+
+    .cal-scroller {
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline-start: 3.75rem;
+    }
+
+    .cal-day {
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Windows high contrast replaces every color, so the state has to use the system ones. */
+  @media (forced-colors: active) {
+    .cal-cell[aria-selected='true'] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

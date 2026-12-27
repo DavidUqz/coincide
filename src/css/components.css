@@ -209,6 +209,28 @@
     background-color: var(--pen-strong);
   }
 
+  .button:disabled {
+    border-color: var(--line-strong);
+    background-color: transparent;
+    color: var(--ink-soft);
+    cursor: default;
+  }
+
+  .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    margin-bottom: var(--space-3);
+  }
+
   .event-header h1 {
     font-size: var(--text-xl);
     letter-spacing: -0.02em;
