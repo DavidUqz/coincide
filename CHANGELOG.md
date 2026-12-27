@@ -9,3 +9,4 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ### Added
 
 - Event time model: 30-minute slots over 1–14 days, with an explicit UTC start for each day.
+- Availability of each participant, with range and rectangle selection.
