@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Compact and versioned format to carry a whole meeting inside a link, with a strict reader that rejects anything damaged or manipulated.
+- `npm run decode-link` shows what is inside a link, and `npm run link-size` compares its length with other formats.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
