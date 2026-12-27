@@ -1,6 +1,7 @@
 /** Composition root: the only module that knows all the others and connects them. */
 
 import { numberToId } from './core/encoding.js';
+import { createDraftStore } from './services/drafts.js';
 import { createHolidayService } from './services/holidays.js';
 import { INITIAL_STATE, createActions } from './state/actions.js';
 import { createHistory } from './state/history.js';
@@ -16,10 +17,12 @@ import { createNotifier } from './ui/notice.js';
 import { mountPaintMode } from './ui/paint-mode.js';
 import { mountPeople } from './ui/people.js';
 import { mountPersonDialog } from './ui/person-dialog.js';
+import { mountRecentMeetings } from './ui/recent-meetings.js';
 import { mountResults } from './ui/results.js';
 import { mountSetupForm } from './ui/setup-form.js';
 import { mountShareDialog } from './ui/share-dialog.js';
 import { createAnnouncer } from './ui/status.js';
+import { mountWhoPanel } from './ui/who-panel.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -36,7 +39,10 @@ const actions = createActions({
 const storage = {
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),
+  removeItem: (key) => localStorage.removeItem(key),
+  keys: () => Object.keys(localStorage),
 };
+const drafts = createDraftStore({ storage, now: Date.now });
 const { getHolidays } = createHolidayService({
   fetch: (...args) => fetch(...args), // detached from window, fetch() throws "Illegal invocation"
   storage,
@@ -49,7 +55,18 @@ const availability = $('#availability');
 
 mountEventHeader({ homeView: $('#home-view'), eventView: $('#event-view'), store });
 const people = mountPeople(availability, { store, actions });
-mountPersonDialog(availability, { store, actions, announce, onClose: people.focusCurrent });
+const personDialog = mountPersonDialog(availability, {
+  store,
+  actions,
+  announce,
+  onClose: people.focusCurrent,
+});
+mountWhoPanel($('#who'), {
+  store,
+  actions,
+  addSelf: personDialog.addSelf,
+  onChosen: people.focusCurrent,
+});
 mountHint(availability, { store });
 mountDayNav(availability);
 mountGrid(availability, { store, actions });
@@ -62,8 +79,9 @@ mountSetupForm($('#setup-form'), {
   onCreate: ({ input, ownerName }) => actions.startMeeting(input, ownerName),
 });
 mountShareDialog($('#event-view'), { store, actions, notify });
+mountRecentMeetings($('#recent'), { store, drafts, notify });
 // The last one: it opens the meeting of the link, and everybody has to be ready to show it.
-mountLinkSync({ store, actions, notify });
+mountLinkSync({ store, actions, drafts, notify });
 
 // The fragment of the address belongs to the meeting, so this link cannot use it.
 $('.skip-link').addEventListener('click', (event) => {

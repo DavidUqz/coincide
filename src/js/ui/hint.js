@@ -10,12 +10,12 @@ export function mountHint(section, { store }) {
   const groupHint = section.querySelector('#group-hint');
   const instructions = groupHint.textContent;
 
-  const names = section.querySelectorAll('[data-edited-name]');
+  const whoCan = section.querySelectorAll('[data-who-can]');
 
   store.subscribe((state, previous) => {
-    const { view } = state;
+    const { view, selfId } = state;
     const person = getEditedParticipant(state);
-    if (person) for (const element of names) element.textContent = person.name;
+    if (person) for (const element of whoCan) writeWhoCan(element, person, selfId);
     if (view === previous.view) return;
     personHint.hidden = view === 'group';
     groupHint.hidden = view !== 'group';
@@ -33,4 +33,15 @@ export function mountHint(section, { store }) {
   calendar.addEventListener('pointerleave', () => {
     groupHint.textContent = instructions;
   });
+}
+
+/** 'puedes', or 'puede Ana' with the name in bold. */
+function writeWhoCan(element, { id, name }, selfId) {
+  if (id === selfId) {
+    element.textContent = 'puedes';
+    return;
+  }
+  const bold = document.createElement('b');
+  bold.textContent = name;
+  element.replaceChildren('puede ', bold);
 }

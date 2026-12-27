@@ -35,6 +35,7 @@
         </svg>
         Coincide
       </a>
+      <a class="button" id="new-meeting" href="./" hidden>Nueva reunión</a>
     </header>
 
     <main id="main" tabindex="-1">
@@ -76,6 +77,11 @@
               Coinciden de 10:30 a 12:00
             </text>
           </svg>
+
+          <section class="recent" id="recent" aria-labelledby="recent-title" hidden>
+            <h2 id="recent-title" tabindex="-1">Tus reuniones en este dispositivo</h2>
+            <ul></ul>
+          </section>
         </section>
 
         <section class="sheet" id="setup" aria-labelledby="setup-title">
@@ -205,6 +211,18 @@
           <button class="button button-primary" id="share" type="button">Compartir</button>
         </header>
 
+        <section class="sheet who" id="who" aria-labelledby="who-title" hidden>
+          <h2 id="who-title">¿Quién eres?</h2>
+          <p>Elige tu nombre para marcar tus horas.</p>
+          <div class="button-group" id="who-names"></div>
+          <div class="button-group">
+            <button class="button button-primary" id="who-new" type="button">
+              No estoy en la lista
+            </button>
+            <button class="button" id="who-nobody" type="button">Solo quiero ver</button>
+          </div>
+        </section>
+
         <section id="availability" aria-labelledby="availability-title">
           <div class="section-header">
             <h2 id="availability-title">Horarios</h2>
@@ -228,11 +246,9 @@
 
           <div class="toolbar">
             <div class="hint" id="person-hint">
-              <p class="for-mouse">
-                Arrastra sobre las horas en que puede <b data-edited-name></b>.
-              </p>
+              <p class="for-mouse">Arrastra sobre las horas en que <span data-who-can></span>.</p>
               <p class="for-touch">
-                Toca las horas en que puede <b data-edited-name></b>. Para marcar varias de una vez,
+                Toca las horas en que <span data-who-can></span>. Para marcar varias de una vez,
                 activa «Pintar».
               </p>
             </div>
@@ -327,6 +343,7 @@
                   aria-describedby="personName-error personName-warning"
                 />
                 <p class="field-warning" id="personName-warning" aria-live="polite"></p>
+                <label class="check"><input type="checkbox" name="isSelf" /> Soy yo</label>
               </div>
               <div class="button-group">
                 <button class="button button-primary" type="submit"></button>
@@ -418,7 +435,10 @@
     <p class="visually-hidden" id="status" role="status"></p>
 
     <footer class="site-footer">
-      <p>Tus horarios viajan dentro del enlace, no se guardan en ningún servidor.</p>
+      <p>
+        Las reuniones se guardan en este dispositivo y viajan dentro del enlace. No hay ningún
+        servidor.
+      </p>
       <p><a href="https://github.com/DavidUqz/coincide">Código en GitHub</a></p>
     </footer>
   </body>

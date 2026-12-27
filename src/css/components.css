@@ -200,6 +200,7 @@
     border: 1px solid var(--control);
     border-radius: var(--radius);
     background-color: var(--surface);
+    color: var(--ink);
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -298,6 +299,44 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-3);
+  }
+
+  .who {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .recent h2 {
+    font-size: var(--text-base);
+  }
+
+  .recent ul {
+    max-width: 34rem;
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .recent li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-4);
+    align-items: center;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .recent a {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .recent p {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .recent .button {
+    grid-area: 1 / 2 / span 2;
   }
 
   .chip {

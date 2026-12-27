@@ -65,7 +65,8 @@
       align-items: start;
     }
 
-    .event-header {
+    .event-header,
+    .who {
       grid-column: 1 / -1;
     }
 

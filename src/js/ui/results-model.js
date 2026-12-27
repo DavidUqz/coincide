@@ -43,7 +43,8 @@ export function explainNoResults({ minSlots, minAttendees }, participants, avail
   const advice = 'Prueben marcar más horas.';
   const duration = formatDuration(minSlots);
   if (most < minAttendees) {
-    return `Buscan al menos ${wanted}, y lo más que coinciden al mismo tiempo son ${most}. ${advice}`;
+    const progress = most === 1 ? 'nadie coincide' : `lo más que coinciden son ${most}`;
+    return `Buscan al menos ${wanted}, y por ahora ${progress}. ${advice}`;
   }
   // Enough people in some slot, but never the same ones for the whole meeting.
   if (minAttendees === 1) return `Nadie puede durante ${duration} sin interrupción. ${advice}`;

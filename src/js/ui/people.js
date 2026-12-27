@@ -23,14 +23,16 @@ export function mountPeople(section, { store, actions }) {
   });
 
   store.subscribe((state, previous) => {
-    const { participants, view, activeId } = state;
-    if (participants !== previous.participants) update(participants);
+    const { participants, selfId, view, activeId } = state;
+    if (participants !== previous.participants || selfId !== previous.selfId) {
+      update(participants, selfId);
+    }
     const current = view === 'group' ? everybody : chips.get(activeId)?.radio;
     if (current) current.checked = true;
   });
 
   /** Reuses the elements of whoever was already there: replacing them would lose the focus. */
-  function update(participants) {
+  function update(participants, selfId) {
     const ids = new Set(participants.map(({ id }) => id));
     for (const [id, { chip }] of chips) {
       if (ids.has(id)) continue;
@@ -42,7 +44,7 @@ export function mountPeople(section, { store, actions }) {
     for (const { id, name, slots } of participants) {
       if (!chips.has(id)) chips.set(id, createChip(id));
       const { chip, nameLabel, hoursLabel } = chips.get(id);
-      nameLabel.textContent = name;
+      nameLabel.textContent = id === selfId ? `${name} (tú)` : name;
       hoursLabel.textContent = formatHours(countAvailable(slots));
       if (last.nextElementSibling !== chip) last.after(chip);
       last = chip;
