@@ -123,9 +123,12 @@ export function mountGrid(section, { store, actions }) {
     calendar.setAttribute('aria-describedby', 'keyboard-help');
     calendar.ariaMultiSelectable = 'true';
     calendar.ariaReadOnly = null;
-    paint(personLooks(event, slots), (slot) => ({
+    const looks = personLooks(event, slots);
+    // The first cell shows the hours of the whole block, so its name says them too.
+    const blockOf = ({ run, text, more }) => (run === 'start' ? `. Bloque de ${text}${more}` : '');
+    paint(looks, (slot) => ({
       ariaSelected: String(slots[slot] === 1),
-      ariaLabel: labels[slot],
+      ariaLabel: `${labels[slot]}${blockOf(looks[slot])}`,
     }));
   }
 

@@ -99,14 +99,14 @@ Each one has the options that were considered and what it costs.
 | Contract                 | Every week, the real holiday API against the dates of the law                                       |
 | Production               | The main path of the app, in the published site after each deployment                               |
 
-There are more than 450 tests in Node, which take a few seconds, and 67 in browsers.
+There are more than 450 tests in Node, which take a few seconds, and about 70 in browsers.
 
 ## Accessibility
 
 - The calendar follows the grid pattern of the ARIA Authoring Practices Guide: one stop with Tab, arrows to move, Space to mark, Shift with the arrows for several slots.
 - No state depends only on its color. A test calculates the contrast of every pair of colors that carries text or state, in both themes.
 - The focus never gets lost: after closing a dialog, undoing or deleting, it goes to a place that makes sense.
-- It works at 320 px without scrolling sideways, and respects the preference for less motion.
+- It works at 320 px without scrolling sideways, also with the letters at twice their size, and respects the preference for less motion.
 
 **Not verified yet:** no person who uses a screen reader has tried it, and automatic tools only find some kinds of problems.
 

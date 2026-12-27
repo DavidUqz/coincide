@@ -97,6 +97,11 @@ export async function choose(page, name) {
 
 /** Automatic accessibility rules. They find some kinds of problems, not all of them. */
 export async function expectNoAxeViolations(page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  // These two are part of WCAG 2.2 AA, but axe does not run them by default.
+  const extraRules = {
+    'target-size': { enabled: true },
+    'label-content-name-mismatch': { enabled: true },
+  };
+  const { violations } = await new AxeBuilder({ page }).options({ rules: extraRules }).analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target)}`)).toEqual([]);
 }

@@ -29,6 +29,9 @@ test('joins consecutive slots in one block with its hours', async ({ page }) => 
   await cell('11:00').click();
   await expect(cell('10:00')).toHaveText('10:00 a 11:30');
   await expect(cell('10:30')).toHaveText('');
+  await expect(cell('10:00')).toHaveAccessibleName(
+    'lunes 16 de noviembre, 10:00 a 10:30. Bloque de 10:00 a 11:30',
+  );
   await expect(page.getByRole('gridcell', { selected: true })).toHaveCount(3);
 
   await cell('10:30').click();
@@ -58,17 +61,18 @@ test('moves one day at a time when the days do not fit', async ({ page, isMobile
   await expect(header('domingo 29')).toBeInViewport({ ratio: 0.99 });
 });
 
+async function expectToFit(view) {
+  const [content, screen] = await view.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return [scrollWidth, clientWidth];
+  });
+  expect(content).toBeLessThanOrEqual(screen);
+}
+
 test('fits in the narrowest screen, without scrolling the page sideways', async ({
   page,
   openDevice,
 }) => {
-  const expectToFit = async (view) => {
-    const [content, screen] = await view.evaluate(() => {
-      const { scrollWidth, clientWidth } = document.documentElement;
-      return [scrollWidth, clientWidth];
-    });
-    expect(content).toBeLessThanOrEqual(screen);
-  };
   const narrow = { width: 320, height: 640 };
   await page.setViewportSize(narrow);
   await createMeeting(page, {
@@ -91,6 +95,22 @@ test('fits in the narrowest screen, without scrolling the page sideways', async 
   await expectToFit(visitor);
   await page.goto('./');
   await expect(page.getByRole('region', { name: 'Tus reuniones' })).toBeVisible();
+  await expectToFit(page);
+});
+
+test('fits in the narrowest screen with the letters at twice their size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  });
+  await page.goto('./');
+  await expectToFit(page);
+  await createMeeting(page);
+  await expectToFit(page);
+  await addPerson(page, 'Beto');
+  await page.getByRole('button', { name: 'Compartir' }).click();
   await expectToFit(page);
 });
 

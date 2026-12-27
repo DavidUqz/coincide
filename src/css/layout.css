@@ -19,10 +19,12 @@
 
   .site-header {
     display: flex;
+    flex-wrap: wrap; /* with large letters, the button does not fit next to the name */
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
     min-height: 4rem;
+    padding-block: var(--space-2);
   }
 
   .site-footer {
