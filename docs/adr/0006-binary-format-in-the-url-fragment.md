@@ -47,3 +47,4 @@ Option 3, in the fragment: `#m=<base64url>.v1`.
 - The format is code to maintain. `tests/fixtures/share-v1.txt` holds a real link, and a test fails if it can no longer be read.
 - The link cannot be read at a glance. `npm run decode-link` does it.
 - The data is encoded, not encrypted: whoever has the link can read it.
+- The page cannot declare a canonical address. Safari on the iPhone shares it instead of the real one, without the fragment ([WebKit bug 250317](https://bugs.webkit.org/show_bug.cgi?id=250317)), so the meeting would be lost.
