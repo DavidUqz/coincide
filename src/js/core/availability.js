@@ -28,8 +28,10 @@ export function assertAvailability(event, slots) {
     throw new RangeError(`slots must have ${totalSlots(event)} values, not ${slots.length}`);
   }
   // A Uint8Array stores 2 or 255 without complaining, and those values would corrupt the sums.
-  const invalid = slots.findIndex((value) => value > 1);
-  if (invalid !== -1) throw new RangeError(`slots[${invalid}] must be 0 or 1`);
+  // Plain loop on purpose: with findIndex() this check took half of the time of a search.
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i] > 1) throw new RangeError(`slots[${i}] must be 0 or 1`);
+  }
 }
 
 /**

@@ -53,67 +53,81 @@ export function findBestBlocks(event, participants, { limit = 5 } = {}) {
   assertParticipants(event, participants);
   assertIntegerInRange('limit', limit, 1, Number.MAX_SAFE_INTEGER);
 
-  const { dayStarts, slotsPerDay, minSlots, minAttendees } = event;
   const sumsByParticipant = participants.map(({ slots }) => prefixSums(slots));
-  const runs = [];
+  return findRuns(event, countAttendance(event, sumsByParticipant))
+    .sort(byRank)
+    .slice(0, limit)
+    .map((run) => toBlock(run, participants, sumsByParticipant, event.minSlots));
+}
 
+function isFree(sums, start, length) {
+  return sums[start + length] - sums[start] === length;
+}
+
+/**
+ * For the window that starts at each slot: how many people attend it, and whether the attendees
+ * are different from those of the previous window. Two consecutive windows have the same attendees
+ * exactly when nobody joins or leaves between them, so there is no need to build and compare lists
+ * of people. O(P·S)
+ */
+function countAttendance({ dayStarts, slotsPerDay, minSlots }, sumsByParticipant) {
+  const slotCount = dayStarts.length * slotsPerDay;
+  const counts = new Uint32Array(slotCount);
+  const changes = new Uint8Array(slotCount);
+
+  for (const sums of sumsByParticipant) {
+    for (let firstStart = 0; firstStart < slotCount; firstStart += slotsPerDay) {
+      const lastStart = firstStart + slotsPerDay - minSlots;
+      let previous = 0;
+      for (let start = firstStart; start <= lastStart; start++) {
+        const attends = isFree(sums, start, minSlots) ? 1 : 0;
+        counts[start] += attends;
+        changes[start] |= attends ^ previous;
+        previous = attends;
+      }
+    }
+  }
+  return { counts, changes };
+}
+
+/** Groups the qualified windows into blocks. O(S) */
+function findRuns({ dayStarts, slotsPerDay, minSlots, minAttendees }, { counts, changes }) {
+  const runs = [];
   for (let day = 0; day < dayStarts.length; day++) {
     const firstStart = day * slotsPerDay;
     const lastStart = firstStart + slotsPerDay - minSlots;
     let run = null; // starting each day without an open run keeps blocks inside one day
 
     for (let start = firstStart; start <= lastStart; start++) {
-      const attendees = findAttendees(sumsByParticipant, start, minSlots);
-      if (attendees.length < minAttendees) {
+      if (counts[start] < minAttendees) {
         run = null;
-      } else if (run !== null && sameMembers(run.attendees, attendees)) {
+      } else if (run !== null && !changes[start]) {
         run.end = start + minSlots;
       } else {
-        run = { start, end: start + minSlots, day, attendees };
+        run = { start, end: start + minSlots, day, attendees: counts[start] };
         runs.push(run);
       }
     }
   }
-
-  return runs
-    .sort(byRank)
-    .slice(0, limit)
-    .map((run) => toBlock(run, participants));
-}
-
-/** Indices of the participants who are free in the whole window. O(P) */
-function findAttendees(sumsByParticipant, start, length) {
-  const attendees = [];
-  for (let i = 0; i < sumsByParticipant.length; i++) {
-    const sums = sumsByParticipant[i];
-    if (sums[start + length] - sums[start] === length) attendees.push(i);
-  }
-  return attendees;
-}
-
-/** Both lists are in ascending order, so comparing them position by position is enough. O(P) */
-function sameMembers(a, b) {
-  return a.length === b.length && a.every((member, i) => member === b[i]);
+  return runs;
 }
 
 function byRank(a, b) {
-  return (
-    b.attendees.length - a.attendees.length ||
-    b.end - b.start - (a.end - a.start) ||
-    a.start - b.start
-  );
+  return b.attendees - a.attendees || b.end - b.start - (a.end - a.start) || a.start - b.start;
 }
 
-function toBlock({ start, end, day, attendees }, participants) {
-  const attending = new Set(attendees);
-  const idsWhere = (condition) =>
-    Object.freeze(participants.filter((_, i) => condition(i)).map(({ id }) => id));
-
+/** Names are only collected for the blocks that will be returned. O(P) */
+function toBlock({ start, end, day }, participants, sumsByParticipant, minSlots) {
+  const attendeeIds = [];
+  const missingIds = [];
+  participants.forEach(({ id }, i) => {
+    (isFree(sumsByParticipant[i], start, minSlots) ? attendeeIds : missingIds).push(id);
+  });
   return Object.freeze({
     start,
     end,
     day,
-    attendeeIds: idsWhere((i) => attending.has(i)),
-    missingIds: idsWhere((i) => !attending.has(i)),
+    attendeeIds: Object.freeze(attendeeIds),
+    missingIds: Object.freeze(missingIds),
   });
 }
