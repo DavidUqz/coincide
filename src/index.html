@@ -201,8 +201,39 @@
         </header>
 
         <section id="availability" aria-labelledby="availability-title">
+          <div class="section-header">
+            <h2 id="availability-title">Horarios</h2>
+            <div class="button-group">
+              <button class="button button-icon" id="edit-person" type="button" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+                </svg>
+              </button>
+              <button class="button" id="add-person" type="button">Agregar a alguien</button>
+            </div>
+          </div>
+
+          <fieldset class="people">
+            <legend class="visually-hidden">Horario de</legend>
+            <label class="chip">
+              <input class="visually-hidden" type="radio" name="person" value="group" />
+              Todos
+            </label>
+          </fieldset>
+
           <div class="toolbar">
-            <h2 id="availability-title">Marca cuándo puedes</h2>
+            <div class="hint" id="person-hint">
+              <p class="for-mouse">
+                Arrastra sobre las horas en que puede <b data-edited-name></b>.
+              </p>
+              <p class="for-touch">
+                Toca las horas en que puede <b data-edited-name></b>. Para marcar varias de una vez,
+                activa «Pintar».
+              </p>
+            </div>
+            <p class="hint" id="group-hint" hidden>
+              El número dice cuántas personas pueden. Elige una hora para ver quién falta.
+            </p>
             <div class="button-group">
               <button class="button for-touch" id="paint-mode" type="button" aria-pressed="false">
                 Pintar
@@ -258,11 +289,6 @@
             </div>
           </div>
 
-          <p class="hint for-mouse">Arrastra sobre las horas en que puedes.</p>
-          <p class="hint for-touch">
-            Toca las horas en que puedes. Para marcar varias de una vez, activa «Pintar».
-          </p>
-
           <!-- The frame measures and the scroller scrolls: a container query cannot change the
                element it measures. -->
           <div class="cal-frame">
@@ -279,6 +305,42 @@
             Usa las flechas para moverte por el calendario. Espacio marca o desmarca, y Mayús con
             las flechas marca varias horas seguidas. Control con Z deshace.
           </p>
+
+          <dialog class="dialog" id="person-dialog" aria-labelledby="person-dialog-title">
+            <form class="dialog-form" novalidate>
+              <h2 id="person-dialog-title"></h2>
+              <div class="field">
+                <label for="personName">Nombre</label>
+                <p class="field-error" id="personName-error" hidden></p>
+                <input
+                  id="personName"
+                  name="personName"
+                  type="text"
+                  required
+                  maxlength="40"
+                  autocomplete="off"
+                  aria-describedby="personName-error personName-warning"
+                />
+                <p class="field-warning" id="personName-warning" aria-live="polite"></p>
+              </div>
+              <div class="button-group">
+                <button class="button button-primary" type="submit"></button>
+                <button class="button" id="cancel-person" type="button">Cancelar</button>
+                <button class="button button-danger" id="remove-person" type="button">
+                  Quitar de la reunión
+                </button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+
+        <section class="results" id="results" aria-labelledby="results-title">
+          <h2 id="results-title">Mejores opciones</h2>
+          <p class="hint" id="results-order" hidden>
+            Primero, las que juntan a más personas. Elige una para verla en el calendario.
+          </p>
+          <ol></ol>
+          <p class="results-empty"></p>
         </section>
       </div>
     </main>
