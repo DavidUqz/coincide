@@ -99,7 +99,7 @@ Each one has the options that were considered and what it costs.
 | Contract                 | Every week, the real holiday API against the dates of the law                                       |
 | Production               | The main path of the app, in the published site after each deployment                               |
 
-There are more than 450 tests in Node, which take a few seconds, and 64 in browsers.
+There are more than 450 tests in Node, which take a few seconds, and 67 in browsers.
 
 ## Accessibility
 

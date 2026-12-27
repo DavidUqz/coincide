@@ -11,8 +11,8 @@ const MAX_OCTETS = 75; // per line, without the line break
  * O(n)
  *
  * @param {{ uid: string, title: string, description: string, startsAt: number, endsAt: number,
- *   createdAt: number }} meeting instants in UTC ms. With the same uid, importing the file twice
- *   updates the event instead of repeating it.
+ *   createdAt: number }} meeting instants in UTC ms. The uid tells a calendar that two files are
+ *   the same event, so it can update it instead of repeating it.
  * @returns {string}
  */
 export function buildIcs({ uid, title, description, startsAt, endsAt, createdAt }) {
