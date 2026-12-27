@@ -65,7 +65,7 @@ export default [
   },
   {
     // The functions given to page.evaluate() run inside the browser
-    files: ['tests/e2e/**/*.js'],
+    files: ['tests/e2e/**/*.js', 'scripts/{loading,interaction}.js'],
     languageOptions: {
       globals: { ...globals.browser },
     },
