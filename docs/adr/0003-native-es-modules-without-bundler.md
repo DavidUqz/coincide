@@ -18,6 +18,8 @@ Option 2. The contents of `src/` are exactly what is published.
 
 This decision depends on the size of the project, so it has an exit condition: loading performance will be measured with Lighthouse before v1.0.0. If the request waterfall turns out to be a real cost, a new ADR will record the change.
 
+**Update, 2026-12-27:** it was measured with 54 modules. The cost was real, and ADR 0011 solves it without a bundler.
+
 ## Consequences
 
 ### Positive

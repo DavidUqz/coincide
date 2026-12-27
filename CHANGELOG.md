@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Changed
+
+- The modules load with `modulepreload` and low priority. On a phone network, the app can be used 19% earlier (`docs/performance.md`).
+
 ### Added
 
 - Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
