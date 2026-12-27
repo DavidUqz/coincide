@@ -48,4 +48,10 @@
       padding-block-start: var(--space-12);
     }
   }
+
+  .event {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-4) var(--space-8);
+  }
 }

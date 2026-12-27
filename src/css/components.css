@@ -84,4 +84,138 @@
     font-size: 14px;
     font-weight: 700;
   }
+
+  /* The sheet of paper where things are written */
+  .sheet {
+    align-self: start;
+    padding: clamp(var(--space-4), 3vw, var(--space-8));
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  .setup-form {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  legend {
+    margin-bottom: var(--space-3);
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .field-row {
+    display: grid;
+    --gap: var(--space-4);
+    /* Two columns when each one can measure 8rem, one otherwise. No media queries. */
+    grid-template-columns: repeat(auto-fit, minmax(max(8rem, (100% - var(--gap)) / 2), 1fr));
+    gap: var(--gap);
+  }
+
+  /* The control stays at the bottom, so a long label or an error does not misalign the row. */
+  .field {
+    display: grid;
+    align-content: end;
+    gap: var(--space-1);
+    min-width: 0; /* date inputs have a minimum width that would push the next column */
+  }
+
+  .field label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .field > input,
+  .field > select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: var(--space-2) 0.625rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+  }
+
+  .field > [aria-invalid='true'] {
+    border: 2px solid var(--red);
+  }
+
+  .field-hint {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .field-error {
+    color: var(--red);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .error-summary {
+    padding: var(--space-4);
+    border: 2px solid var(--red);
+    border-radius: var(--radius);
+  }
+
+  .error-summary h3 {
+    font-size: var(--text-base);
+  }
+
+  .error-summary ul {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+  }
+
+  .error-summary a {
+    color: var(--red);
+  }
+
+  .notice {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--red);
+    background-color: var(--surface);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--quick);
+  }
+
+  .button:hover {
+    background-color: var(--heat-1);
+  }
+
+  .button-primary {
+    border-color: var(--pen);
+    background-color: var(--pen);
+    color: var(--on-pen);
+  }
+
+  .button-primary:hover {
+    background-color: var(--pen-strong);
+  }
+
+  .event-header h1 {
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+  }
+
+  .event-header p {
+    margin-top: var(--space-2);
+    color: var(--ink-soft);
+  }
 }

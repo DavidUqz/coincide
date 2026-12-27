@@ -1,4 +1,6 @@
 node_modules
 coverage
 benchmarks/out
+test-results
+playwright-report
 package-lock.json
