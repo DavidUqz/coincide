@@ -97,4 +97,13 @@ describe('formats', () => {
     const twoMonths = createEvent({ ...base, dayStarts: [MONDAY_9AM, MONDAY_9AM + 15 * DAY] });
     assert.match(describeEvent(twoMonths), /^Del lunes 16 de noviembre al martes 1 de diciembre, /);
   });
+
+  it('says when the days of an event go past midnight', () => {
+    // From 09:00 to midnight in Mexico City, and the same number of hours starting at 15:00.
+    const base = { title: 'Junta', slotsPerDay: 30, minSlots: 2, minAttendees: 3 };
+    const untilMidnight = createEvent({ ...base, dayStarts: [MONDAY_9AM] });
+    const pastMidnight = createEvent({ ...base, dayStarts: [MONDAY_9AM + DAY / 4] });
+    assert.match(describeEvent(untilMidnight), /de 09:00 a 00:00\. /);
+    assert.match(describeEvent(pastMidnight), /de 15:00 a 06:00 del día siguiente\. /);
+  });
 });

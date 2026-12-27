@@ -1,7 +1,7 @@
 import { aggregateAvailability } from '../core/availability.js';
 import { buildIcs, icsFileName } from '../core/ics.js';
 import { findBestBlocks } from '../core/scheduler.js';
-import { rangeToInstants } from '../core/time.js';
+import { rangeToInstants, slotToInstant } from '../core/time.js';
 import { getPeopleForSearch } from '../state/selectors.js';
 import { downloadText } from './download.js';
 import { formatDuration, formatLongDay, formatSlotRange } from './format.js';
@@ -90,7 +90,8 @@ function createItem({ store, actions }) {
     element.hidden = block === null;
     if (block === null) return;
     const { start, end, attendeeIds } = block;
-    day.textContent = formatLongDay(event.dayStarts[block.day]);
+    // Not the day of the column: from another time zone, this hour can be after midnight.
+    day.textContent = formatLongDay(slotToInstant(event, start));
     button.textContent = formatSlotRange(event, start, end);
     button.ariaLabel = `${button.textContent}, ver en el calendario`;
     exportButton.ariaLabel = `${exportButton.textContent}: ${day.textContent}, ${button.textContent}`;

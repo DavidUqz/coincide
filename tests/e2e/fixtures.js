@@ -30,8 +30,8 @@ export const test = base.extend({
   /** A page in the device of somebody else: it shares nothing with `page`. */
   openDevice: async ({ browser, holidayApi }, use) => {
     const devices = [];
-    await use(async () => {
-      const context = await browser.newContext();
+    await use(async (options) => {
+      const context = await browser.newContext(options);
       const page = await context.newPage();
       devices.push({ context, expectNoErrors: await prepare(page, holidayApi) });
       return page;

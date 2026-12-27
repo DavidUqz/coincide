@@ -2,7 +2,7 @@ import { aggregateAvailability } from '../core/availability.js';
 import { SLOT_MS, dayOf, slotAt, slotInDay, slotToInstant, totalSlots } from '../core/time.js';
 import { getEditedParticipant } from '../state/selectors.js';
 import { groupLooks, personLooks } from './cell-looks.js';
-import { formatDayParts, formatLongDay, formatTime } from './format.js';
+import { formatDayParts, formatLongDay, formatTime, isOtherDay } from './format.js';
 import { createGesture } from './grid-gesture.js';
 import { mountGridKeyboard } from './grid-keyboard.js';
 import { mountGridPointer } from './grid-pointer.js';
@@ -69,11 +69,20 @@ export function mountGrid(section, { store, actions }) {
     labels = new Array(totalSlots(event));
     shown = new Array(totalSlots(event)).fill({});
 
+    // From another time zone, the days of the meeting can go past midnight.
+    const isNextDay = (position) =>
+      position >= 0 && isOtherDay(slotToInstant(event, position), dayStarts[0]);
+
     const rows = Array.from({ length: slotsPerDay }, (_, position) => {
       const startsHour = position % 2 === 0;
       const row = element('div', { role: 'row', className: 'cal-row' });
       row.classList.toggle('is-hour', startsHour);
-      row.append(rowHeader(formatTime(slotToInstant(event, position)), startsHour));
+      row.classList.toggle('is-midnight', isNextDay(position) && !isNextDay(position - 1));
+      const header = rowHeader(formatTime(slotToInstant(event, position)), startsHour);
+      if (startsHour && isNextDay(position) && !isNextDay(position - 2)) {
+        header.append(' ', element('span', { className: 'cal-next-day', textContent: '+1 día' }));
+      }
+      row.append(header);
       for (let day = 0; day < dayStarts.length; day++) {
         const slot = slotAt(event, day, position);
         labels[slot] = labelOf(event, slot, null);

@@ -33,6 +33,9 @@ export function formatIsoDate(instant) {
   return [year, twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 }
 
+/** Whether it is not the same day, for whoever is looking. */
+export const isOtherDay = (a, b) => formatIsoDate(a) !== formatIsoDate(b);
+
 /** '09:00' */
 export const formatTime = (instant) => time.format(instant);
 
@@ -81,10 +84,13 @@ export function formatCount(count, singular, plural) {
 /** What the group has to decide, in two sentences. */
 export function describeEvent(event) {
   const { dayStarts, slotsPerDay, minSlots, minAttendees } = event;
+  const { startsAt, endsAt } = rangeToInstants(event, 0, slotsPerDay);
   const hours = formatSlotRange(event, 0, slotsPerDay);
+  // From another time zone, the days of the meeting can go past midnight.
+  const nextDay = isOtherDay(startsAt, endsAt - 1) ? ' del día siguiente' : '';
   const people = formatCount(minAttendees, 'persona', 'personas');
   const goal = `Buscan al menos ${formatDuration(minSlots)} con ${people} o más.`;
-  return `${describeDays(dayStarts)}, de ${hours}. ${goal}`;
+  return `${describeDays(dayStarts)}, de ${hours}${nextDay}. ${goal}`;
 }
 
 /** Without repeating the month: 'Del lunes 16 al domingo 22 de noviembre'. */
