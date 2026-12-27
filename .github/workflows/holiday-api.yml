@@ -1,0 +1,30 @@
+# The tests use a stored answer of the holiday API. This checks the real one: that it still exists,
+# that it has the same shape and that its dates are the ones of the law.
+name: Holiday API
+
+on:
+  schedule:
+    - cron: '23 13 * * 1' # Mondays
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/js/core/holidays.js
+      - src/js/services/holidays.js
+      - scripts/check-holiday-api.js
+      - .github/workflows/holiday-api.yml
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Contract with the holiday API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Without dependencies: the script only uses what Node includes.
+      - run: node scripts/check-holiday-api.js
