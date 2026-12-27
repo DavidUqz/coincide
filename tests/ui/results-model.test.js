@@ -50,7 +50,8 @@ describe('explainNoResults', () => {
   });
 
   it('says how close they are when they never are enough', () => {
-    assert.match(explain(2, 3, team, [1, 2, 2]), /al menos 3 personas, y lo más .* son 2\./);
+    assert.match(explain(2, 3, team, [1, 2, 2]), /al menos 3 personas, y por .* coinciden son 2\./);
+    assert.match(explain(2, 3, team, [1, 0, 1]), /y por ahora nadie coincide\./);
   });
 
   it('says that it is a matter of time when they are enough, but not long enough', () => {

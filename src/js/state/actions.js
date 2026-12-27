@@ -9,6 +9,8 @@ export const INITIAL_STATE = Object.freeze({
   key: null, // identifies the copies of the same meeting
   event: null,
   participants: [], // sorted by name
+  selfId: null, // who the person of this device is, if they have said it
+  isAskingWho: false, // whoever opens the link of somebody else is asked who they are
   view: 'person', // 'person': the hours of activeId, to edit them. 'group': everybody together
   activeId: null,
   shownBlock: null, // the result framed in the calendar
@@ -46,18 +48,24 @@ export function createActions({ store, history, newId, now }) {
     updatedAt: nextUpdatedAt(now(), person.updatedAt),
   });
 
-  /** Replaces the whole document, so it also forgets the history of the previous one. */
-  function open({ key, event, participants }, changes) {
+  /**
+   * Replaces the whole document, so it also forgets the history of the previous one. If the
+   * person is in the meeting, they see their own hours. If not, the ones of the group.
+   */
+  function open({ key, event, participants }, selfId) {
     history.clear();
     beforePreview = null;
     const sorted = participants.toSorted(comparePeople);
+    const isHere = sorted.some(({ id }) => id === selfId);
     store.setState(() => ({
       ...INITIAL_STATE,
       key,
       event,
       participants: sorted,
-      activeId: sorted[0].id,
-      ...changes,
+      selfId: isHere ? selfId : null,
+      isAskingWho: !isHere,
+      view: isHere ? 'person' : 'group',
+      activeId: isHere ? selfId : sorted[0].id,
     }));
   }
 
@@ -132,7 +140,7 @@ export function createActions({ store, history, newId, now }) {
       const event = createEvent(input);
       const key = newId();
       const owner = revise({ id: newId(), name: ownerName, slots: createAvailability(event) });
-      open({ key, event, participants: [owner] });
+      open({ key, event, participants: [owner] }, owner.id);
     },
 
     /** Goes back to the form. */
@@ -142,9 +150,23 @@ export function createActions({ store, history, newId, now }) {
       store.setState(() => ({ ...INITIAL_STATE }));
     },
 
-    /** Opens a meeting that arrived in a link. It starts with the view of the group. */
-    openMeeting(document) {
-      open(document, { view: 'group' });
+    /**
+     * Opens a meeting that arrived in a link or was stored in the device.
+     *
+     * @param {import('../core/encoding.js').MeetingDocument} document
+     * @param {string | null} selfId who the person is, if it is known
+     */
+    openMeeting: open,
+
+    /** The person says who they are, and starts with their own hours. */
+    chooseSelf(id) {
+      checkpoint();
+      set({ selfId: id, isAskingWho: false, view: 'person', activeId: id, shownBlock: null });
+    },
+
+    /** Corrects who the person is, without changing what is on the screen. */
+    setSelf(selfId) {
+      set({ selfId, isAskingWho: false });
     },
 
     /**
@@ -179,13 +201,19 @@ export function createActions({ store, history, newId, now }) {
     /**
      * Adds somebody and shows their calendar, still empty.
      *
+     * @param {string} name
+     * @param {{ isSelf?: boolean }} [options] whether it is the person of this device
      * @returns {boolean} false if there is no room for more people
      */
-    addParticipant(name) {
+    addParticipant(name, { isSelf = false } = {}) {
       const { event, participants } = store.getState();
       if (participants.length >= MAX_PARTICIPANTS) return false;
       const person = revise({ id: newId(), name, slots: createAvailability(event) });
-      commit((people) => [...people, person], { view: 'person', activeId: person.id });
+      commit((people) => [...people, person], {
+        view: 'person',
+        activeId: person.id,
+        ...(isSelf && { selfId: person.id, isAskingWho: false }),
+      });
       return true;
     },
 

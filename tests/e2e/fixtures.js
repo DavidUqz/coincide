@@ -10,27 +10,59 @@ export const test = base.extend({
   /** What the holiday API answers. In an object because Playwright gives arrays another meaning. */
   holidayApi: [{ answer: [] }, { option: true }],
 
-  /** Every test fails if the console reports an error, which includes violations of the CSP. */
   page: async ({ page, holidayApi }, use) => {
-    const errors = [];
-    page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
-    });
-    page.on('pageerror', (error) => errors.push(error.message));
-
-    // The tests never reach the real API.
-    await page.route('https://nagerholidays.com/**', (route) =>
-      route.fulfill({
-        json: holidayApi.answer,
-        headers: { 'access-control-allow-origin': '*' },
-      }),
-    );
-
-    await page.clock.setFixedTime(NOW);
+    const expectNoErrors = await prepare(page, holidayApi);
     await use(page);
-    expect(errors).toEqual([]);
+    expectNoErrors();
+  },
+
+  /** Another page of the same browser: it shares what is stored with `page`. */
+  openTab: async ({ context, holidayApi }, use) => {
+    const checks = [];
+    await use(async () => {
+      const tab = await context.newPage();
+      checks.push(await prepare(tab, holidayApi));
+      return tab;
+    });
+    for (const expectNoErrors of checks) expectNoErrors();
+  },
+
+  /** A page in the device of somebody else: it shares nothing with `page`. */
+  openDevice: async ({ browser, holidayApi }, use) => {
+    const devices = [];
+    await use(async () => {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      devices.push({ context, expectNoErrors: await prepare(page, holidayApi) });
+      return page;
+    });
+    for (const { context, expectNoErrors } of devices) {
+      expectNoErrors();
+      await context.close();
+    }
   },
 });
+
+/**
+ * Fixes the date and the answers of the network.
+ *
+ * @returns a function that fails if the console reported any error, which includes violations of
+ *   the Content Security Policy
+ */
+async function prepare(page, holidayApi) {
+  const errors = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  // The tests never reach the real API.
+  await page.route('https://nagerholidays.com/**', (route) =>
+    route.fulfill({ json: holidayApi.answer, headers: { 'access-control-allow-origin': '*' } }),
+  );
+  await page.clock.setFixedTime(NOW);
+  return () => expect(errors).toEqual([]);
+}
 
 /** Fills in the form and creates a meeting that starts on Monday, November 16, 2026. */
 export async function createMeeting(page, fields = {}) {

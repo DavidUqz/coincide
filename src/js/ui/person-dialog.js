@@ -1,4 +1,5 @@
 import { MAX_NAME_LENGTH, checkName, findNamesake } from '../core/names.js';
+import { MAX_PARTICIPANTS } from '../core/participants.js';
 import { cleanText } from '../core/text.js';
 import { getEditedParticipant } from '../state/selectors.js';
 
@@ -7,11 +8,12 @@ import { getEditedParticipant } from '../state/selectors.js';
  *
  * @param {HTMLElement} section
  * @param {{ store: object, actions: object, announce: (message: string) => void, onClose: () => void }} options
+ * @returns {{ addSelf: () => void }}
  */
 export function mountPersonDialog(section, { store, actions, announce, onClose }) {
   const dialog = section.querySelector('#person-dialog');
   const form = dialog.querySelector('form');
-  const input = form.elements.personName;
+  const { personName: input, isSelf } = form.elements;
   const title = dialog.querySelector('h2');
   const error = dialog.querySelector('.field-error');
   const warning = dialog.querySelector('.field-warning');
@@ -20,13 +22,16 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
   const editButton = section.querySelector('#edit-person');
   let editing = null; // the person who is being renamed, or null when adding somebody
 
-  function open(person) {
+  function open(person, { asSelf = false } = {}) {
+    const { participants, selfId } = store.getState();
     editing = person;
     title.textContent = person ? `Editar a ${person.name}` : 'Agregar a alguien';
+    if (asSelf) title.textContent = 'Agrégate a la reunión';
     submit.textContent = person ? 'Guardar' : 'Agregar';
-    removeButton.hidden = person === null || store.getState().participants.length === 1;
+    removeButton.hidden = person === null || participants.length === 1;
     input.value = person?.name ?? '';
-    showError(false);
+    isSelf.checked = asSelf || (person !== null && person.id === selfId);
+    showError('');
     warnAboutNamesake();
     dialog.showModal();
     input.select();
@@ -40,13 +45,18 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
     event.preventDefault();
     const name = cleanText(input.value);
     if (checkName(name) !== null) {
-      showError(true);
-      input.focus();
+      showError(`Escribe un nombre, de hasta ${MAX_NAME_LENGTH} caracteres.`);
       return;
     }
-    if (editing) actions.renameParticipant(editing.id, name);
-    else actions.addParticipant(name);
-    announce(editing ? 'Nombre cambiado' : `${name} ya está en la reunión`);
+    if (editing) {
+      actions.renameParticipant(editing.id, name);
+      const wasSelf = store.getState().selfId === editing.id;
+      if (isSelf.checked !== wasSelf) actions.setSelf(isSelf.checked ? editing.id : null);
+    } else if (!actions.addParticipant(name, { isSelf: isSelf.checked })) {
+      showError(`La reunión ya tiene ${MAX_PARTICIPANTS} personas. En un enlace no caben más.`);
+      return;
+    }
+    announce(editing ? 'Cambios guardados' : `${name} ya está en la reunión`);
     dialog.close();
     onClose();
   });
@@ -61,7 +71,7 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
   });
 
   input.addEventListener('input', () => {
-    if (checkName(cleanText(input.value)) === null) showError(false);
+    if (checkName(cleanText(input.value)) === null) showError('');
     warnAboutNamesake();
   });
 
@@ -71,12 +81,16 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
     if (person) editButton.ariaLabel = editButton.title = `Editar a ${person.name}`;
   });
 
-  function showError(visible) {
-    error.hidden = !visible;
+  function showError(message) {
     // Emptied as well as hidden: aria-describedby also reads hidden elements.
-    error.textContent = visible ? `Escribe un nombre, de hasta ${MAX_NAME_LENGTH} caracteres.` : '';
-    if (visible) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
+    error.textContent = message;
+    error.hidden = message === '';
+    if (message === '') {
+      input.removeAttribute('aria-invalid');
+      return;
+    }
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
   }
 
   function warnAboutNamesake() {
@@ -85,4 +99,6 @@ export function mountPersonDialog(section, { store, actions, announce, onClose }
       ? `Ya hay alguien que se llama ${namesake.name}. Si es otra persona, agrega su apellido para distinguirlas.`
       : '';
   }
+
+  return { addSelf: () => open(null, { asSelf: true }) };
 }

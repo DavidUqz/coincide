@@ -1,6 +1,7 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHolidayService } from '../../src/js/services/holidays.js';
+import { createForbiddenStorage, createMemoryStorage } from '../helpers/storage.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const ANSWER = [
@@ -9,16 +10,6 @@ const ANSWER = [
 const HOLIDAYS = [{ date: '2026-12-25', name: 'Navidad' }];
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
-
-/** localStorage in memory. */
-function createStorage() {
-  const items = new Map();
-  return {
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => void items.set(key, value),
-    items,
-  };
-}
 
 let clock;
 let storage;
@@ -40,7 +31,7 @@ function createService(overrides = {}) {
 beforeEach((t) => {
   t.mock?.method(console, 'warn', () => {});
   clock = 1_800_000_000_000;
-  storage = createStorage();
+  storage = createMemoryStorage();
   requests = [];
   respond = async () => json(ANSWER);
 });
@@ -126,10 +117,7 @@ describe('holiday service', () => {
   });
 
   it('works without storage', async () => {
-    const forbidden = () => {
-      throw new DOMException('The operation is insecure.', 'SecurityError');
-    };
-    const service = createService({ storage: { getItem: forbidden, setItem: forbidden } });
+    const service = createService({ storage: createForbiddenStorage() });
     assert.deepEqual(await service.getHolidays(2026), { source: 'network', holidays: HOLIDAYS });
   });
 });

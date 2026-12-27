@@ -1,13 +1,6 @@
 import { toFragment } from '../../src/js/core/encoding.js';
 import { createEvent } from '../../src/js/core/time.js';
-import {
-  addPerson,
-  choose,
-  createMeeting,
-  expect,
-  expectNoAxeViolations,
-  test,
-} from './fixtures.js';
+import { choose, createMeeting, expect, expectNoAxeViolations, test } from './fixtures.js';
 
 const cell = (page, slot) => page.locator(`[data-slot="${slot}"]`);
 const chip = (page, name) => page.getByRole('radio', { name });
@@ -43,7 +36,7 @@ test('keeps the meeting in the address, which survives a reload', async ({ page 
 
   await page.reload();
   await expect(heading(page)).toHaveText('Proyecto final');
-  await expect(chip(page, 'Ana 0.5 h')).toBeVisible();
+  await expect(chip(page, 'Ana (tú) 0.5 h')).toBeVisible();
 });
 
 test('goes back to the form and forward to the meeting', async ({ page }) => {
@@ -55,7 +48,11 @@ test('goes back to the form and forward to the meeting', async ({ page }) => {
   await expect(heading(page)).toHaveText('Proyecto final');
 });
 
-test('joins the hours that each person marks in their own device', async ({ page, context }) => {
+test('joins the hours that each person marks in their own device', async ({
+  page,
+  context,
+  openDevice,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await createMeeting(page);
   await cell(page, 2).click();
@@ -68,12 +65,13 @@ test('joins the hours that each person marks in their own device', async ({ page
   expect(link).toBe(await page.locator('#shareLink').inputValue());
 
   // Beto opens the link, adds himself and marks his hours. Meanwhile, Ana marks one more.
-  const other = await context.newPage();
+  const other = await openDevice();
   await other.goto(link);
   await expect(chip(other, 'Todos')).toBeChecked();
-  await expect(other.getByText('Elige tu nombre para marcar tus horas.')).toBeVisible();
-  await addPerson(other, 'Beto');
-  await expect(other.getByText('Elige tu nombre para marcar tus horas.')).toBeHidden();
+  await other.getByRole('button', { name: 'No estoy en la lista' }).click();
+  await other.getByRole('dialog').getByLabel('Nombre').fill('Beto');
+  await other.keyboard.press('Enter');
+  await expect(chip(other, 'Beto (tú) 0 h')).toBeChecked();
   for (const slot of [2, 3, 4]) await cell(other, slot).click();
   await other.getByRole('button', { name: 'Compartir' }).click();
   const reply = await other.locator('#shareLink').inputValue();

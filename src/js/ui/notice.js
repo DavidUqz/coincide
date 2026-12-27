@@ -3,23 +3,31 @@
  * its content changes: screen readers do not announce a region that has just appeared.
  *
  * @param {HTMLElement} region with role="status"
- * @returns {(message: string) => () => void} shows a message, and returns how to remove it
+ * @returns {(message: string, action?: { label: string, run: () => void }) => void}
  */
 export function createNotifier(region) {
-  return (message) => {
+  return (message, action) => {
     const notice = document.createElement('div');
     const text = document.createElement('p');
-    const button = document.createElement('button');
-    const dismiss = () => notice.remove();
+    const buttons = document.createElement('div');
+    const addButton = (label, run) => {
+      const button = document.createElement('button');
+      button.className = 'button';
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        notice.remove();
+        run?.();
+      });
+      buttons.append(button);
+    };
 
     notice.className = 'notice';
+    buttons.className = 'button-group';
     text.textContent = message;
-    button.className = 'button';
-    button.type = 'button';
-    button.textContent = 'Entendido';
-    button.addEventListener('click', dismiss);
-    notice.append(text, button);
+    if (action) addButton(action.label, action.run);
+    addButton('Entendido');
+    notice.append(text, buttons);
     region.replaceChildren(notice);
-    return dismiss;
   };
 }
