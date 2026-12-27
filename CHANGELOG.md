@@ -10,6 +10,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 - Form to create a meeting. It shows all the errors together, in Spanish, and removes each one as soon as it is fixed.
 - Calendar with one column per day. Consecutive free slots are drawn as one block with its hours, and on a phone each day takes the whole width.
+- Drag to mark or clear several slots with a mouse, a pen or a finger. On touch screens, swiping scrolls until «Pintar» is on.
 - Undo and redo, with buttons and with the usual keyboard shortcuts.
 - Light and dark themes based on a school notebook, with contrast checked by a test.
 

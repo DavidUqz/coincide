@@ -1,0 +1,120 @@
+import { createMeeting, expect, test } from './fixtures.js';
+
+const cell = (page, slot) => page.locator(`[data-slot="${slot}"]`);
+const selected = (page) => page.getByRole('gridcell', { selected: true });
+
+async function centerOf(page, slot) {
+  const { x, y, width, height } = await cell(page, slot).boundingBox();
+  return { x: x + width / 2, y: y + height / 2 };
+}
+
+async function drag(page, from, to) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+}
+
+test.describe('with a mouse', () => {
+  test.skip(({ isMobile }) => isMobile, 'phones have no mouse');
+
+  test('marks a rectangle, and one undo clears all of it', async ({ page }) => {
+    await createMeeting(page); // 28 slots per day
+    await drag(page, await centerOf(page, 2), await centerOf(page, 28 + 5));
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(2 * 4);
+
+    await page.keyboard.press('Control+z');
+    await expect(selected(page)).toHaveCount(0);
+  });
+
+  test('recovers the cells that are left out when the rectangle shrinks', async ({ page }) => {
+    await createMeeting(page);
+    const [first, middle, far] = [2, 4, 28 * 2 + 8];
+    await cell(page, 28 + 6).click(); // already marked, inside the largest rectangle
+    await drag(page, await centerOf(page, first), await centerOf(page, far));
+    await expect(selected(page)).toHaveCount(3 * 7);
+
+    const back = await centerOf(page, middle);
+    await page.mouse.move(back.x, back.y, { steps: 8 });
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(3 + 1);
+    await expect(cell(page, 28 + 6)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('clears when it starts over a marked slot', async ({ page }) => {
+    await createMeeting(page);
+    await drag(page, await centerOf(page, 0), await centerOf(page, 9));
+    await page.mouse.up();
+    await drag(page, await centerOf(page, 4), await centerOf(page, 9));
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(4);
+  });
+
+  test('goes back to how it was with Escape', async ({ page }) => {
+    await createMeeting(page);
+    await drag(page, await centerOf(page, 2), await centerOf(page, 8));
+    await page.keyboard.press('Escape');
+    await expect(selected(page)).toHaveCount(0);
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Deshacer' })).toBeDisabled();
+  });
+
+  test('scrolls by itself at the edge to reach the hours that are not visible', async ({
+    page,
+  }) => {
+    await createMeeting(page, { startHour: '0', endHour: '24' });
+    const start = await centerOf(page, 10);
+    const { height } = page.viewportSize();
+    await drag(page, start, { x: start.x, y: height - 10 });
+    await expect(cell(page, 47)).toHaveAttribute('aria-selected', 'true', { timeout: 10_000 });
+    await page.mouse.up();
+    await expect(cell(page, 10)).toHaveText('05:00 a 00:00');
+  });
+});
+
+test.describe('with a finger', () => {
+  test.skip(({ isMobile }) => !isMobile, 'only on touch screens');
+
+  /** Playwright has no swipe, so it is sent through the protocol of the browser. */
+  async function swipe(page, from, to) {
+    const client = await page.context().newCDPSession(page);
+    const send = (type, touchPoints) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', [from]);
+    for (let i = 1; i <= 8; i++) {
+      const step = (axis) => from[axis] + ((to[axis] - from[axis]) * i) / 8;
+      await send('touchMove', [{ x: step('x'), y: step('y') }]);
+    }
+    await send('touchEnd', []);
+  }
+
+  test('a tap marks one slot', async ({ page }) => {
+    await createMeeting(page);
+    await cell(page, 3).tap();
+    await expect(selected(page)).toHaveCount(1);
+  });
+
+  test('a swipe scrolls the calendar and marks nothing', async ({ page }) => {
+    await createMeeting(page);
+    await page.locator('.cal-scroller').scrollIntoViewIfNeeded();
+    await swipe(page, await centerOf(page, 9), await centerOf(page, 2));
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.querySelector('.cal-scroller').scrollTop + window.scrollY),
+      )
+      .toBeGreaterThan(50);
+    await expect(selected(page)).toHaveCount(0);
+  });
+
+  test('a swipe marks several slots in the painting mode', async ({ page }) => {
+    await createMeeting(page);
+    const paintMode = page.getByRole('button', { name: 'Pintar' });
+    await paintMode.tap();
+    await expect(paintMode).toHaveAttribute('aria-pressed', 'true');
+
+    await swipe(page, await centerOf(page, 2), await centerOf(page, 7));
+    await expect(selected(page)).toHaveCount(6);
+    await expect(cell(page, 2)).toHaveText('09:00 a 12:00');
+  });
+});
