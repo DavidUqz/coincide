@@ -29,7 +29,7 @@ test('deletes a meeting from the device, and can undo it', async ({ page }) => {
   await createMeeting(page, { title: 'Una' });
   await page.clock.setFixedTime(new Date('2026-11-14T10:01:00-06:00'));
   await createMeeting(page, { title: 'Otra' });
-  await page.goto('/');
+  await page.goto('./');
   await expect(recent(page).getByRole('link')).toHaveText(['Otra', 'Una']);
   await expectNoAxeViolations(page);
 
@@ -86,7 +86,7 @@ test('asks who the person is when they open the link of somebody else', async ({
   await expect
     .poll(() => beto.evaluate(() => Object.values(localStorage).join()))
     .toContain('selfId');
-  await beto.goto('/');
+  await beto.goto('./');
   await beto.goto(link);
   await expect(chip(beto, 'Beto (tú) 0 h')).toBeChecked();
   await expect(question).toBeHidden();

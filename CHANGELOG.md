@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Deployment to GitHub Pages after every change in `main` that passes the checks, with a smoke test of the published site.
 - Save any of the options as an `.ics` file, which calendar apps can import.
 
 ## [0.4.0] - 2026-12-27
