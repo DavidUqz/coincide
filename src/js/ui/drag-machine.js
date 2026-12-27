@@ -1,7 +1,7 @@
 /**
- * The drag gesture as a state machine: a pure function that receives a state and an input, and
- * returns the next state and the effects to run. It knows nothing about the DOM, so every sequence
- * of events, however strange, can be tested in Node.
+ * The gesture of marking a rectangle as a state machine: a pure function that receives a state and
+ * an input, and returns the next state and the effects to run. It knows nothing about the DOM, so
+ * every sequence of events, however strange, can be tested in Node.
  *
  * @typedef {{ day: number, position: number }} Cell
  *
@@ -10,7 +10,7 @@
  *   pointerId: number | string,
  *   start: Cell,
  *   current: Cell,
- *   value: 0 | 1,        what is being written, the opposite of the first cell
+ *   value: 0 | 1,        what is being written
  *   painting: boolean,   false for a finger that may still want to scroll
  * }} DragState
  *
@@ -34,7 +34,7 @@ export const IDLE = Object.freeze({ phase: 'idle' });
  *
  * @param {DragState} state
  * @param {{ type: 'down' | 'move' | 'up' | 'cancel', pointerId: number | string, cell?: Cell | null,
- *   cellValue?: 0 | 1, paints?: boolean }} input
+ *   value?: 0 | 1, paints?: boolean }} input value and paints only matter in 'down'
  * @returns {{ state: DragState, effects: Effect[] }}
  */
 export function dragTransition(state, input) {
@@ -43,17 +43,10 @@ export function dragTransition(state, input) {
 
   if (state.phase === 'idle') {
     if (type !== 'down' || !cell) return unchanged;
-    const value = 1 - input.cellValue;
+    const { value, paints } = input;
     return {
-      state: {
-        phase: 'pressing',
-        pointerId,
-        start: cell,
-        current: cell,
-        value,
-        painting: input.paints,
-      },
-      effects: input.paints ? [{ type: 'preview', from: cell, to: cell, value }] : [],
+      state: { phase: 'pressing', pointerId, start: cell, current: cell, value, painting: paints },
+      effects: paints ? [{ type: 'preview', from: cell, to: cell, value }] : [],
     };
   }
 

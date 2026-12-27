@@ -1,6 +1,8 @@
 import { SLOT_MS, dayOf, slotAt, slotInDay, slotToInstant, totalSlots } from '../core/time.js';
 import { getActiveParticipant } from '../state/selectors.js';
 import { formatDayParts, formatLongDay, formatTime } from './format.js';
+import { createGesture } from './grid-gesture.js';
+import { mountGridKeyboard } from './grid-keyboard.js';
 import { mountGridPointer } from './grid-pointer.js';
 import { findRuns } from './runs.js';
 
@@ -25,7 +27,11 @@ export function mountGrid(section, { store, actions }) {
     const { event } = store.getState();
     return { slot, day: dayOf(event, slot), position: slotInDay(event, slot) };
   };
-  mountGridPointer(calendar, { store, actions, cellAt });
+  const elementOf = (slot) => cells[slot];
+  const gesture = createGesture({ store, actions });
+  const isPainting = () => store.getState().paintMode;
+  mountGridPointer(calendar, { gesture, cellAt, isPainting });
+  const keyboard = mountGridKeyboard(calendar, { store, gesture, cellAt, elementOf });
 
   store.subscribe((state, previous) => {
     calendar.classList.toggle('is-painting', state.paintMode);
@@ -65,6 +71,7 @@ export function mountGrid(section, { store, actions }) {
     calendar.style.setProperty('--days', String(dayStarts.length));
     calendar.style.setProperty('--slots', String(slotsPerDay));
     calendar.replaceChildren(headerRow(event), ...rows);
+    keyboard.reset();
     performance.measure('grid:build', { start }); // visible in the Performance tab of DevTools
   }
 
@@ -127,7 +134,7 @@ function rowHeader(time, startsHour) {
 
 function cellOf(event, slot) {
   const instant = slotToInstant(event, slot);
-  const cell = element('div', { role: 'gridcell', className: 'cal-cell' });
+  const cell = element('div', { role: 'gridcell', className: 'cal-cell', tabIndex: -1 });
   cell.dataset.slot = String(slot);
   cell.ariaSelected = 'false';
   cell.ariaLabel = `${formatLongDay(instant)}, ${formatTime(instant)} a ${formatTime(instant + SLOT_MS)}`;

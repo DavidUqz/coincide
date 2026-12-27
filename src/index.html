@@ -266,10 +266,19 @@
           <!-- The frame measures and the scroller scrolls: a container query cannot change the
                element it measures. -->
           <div class="cal-frame">
-            <div class="cal-scroller" id="cal-scroller" tabindex="0">
-              <div class="cal" role="grid" aria-multiselectable="true"></div>
+            <div class="cal-scroller" id="cal-scroller">
+              <div
+                class="cal"
+                role="grid"
+                aria-multiselectable="true"
+                aria-describedby="keyboard-help"
+              ></div>
             </div>
           </div>
+          <p class="hint keyboard-help" id="keyboard-help">
+            Usa las flechas para moverte por el calendario. Espacio marca o desmarca, y Mayús con
+            las flechas marca varias horas seguidas. Control con Z deshace.
+          </p>
         </section>
       </div>
     </main>
